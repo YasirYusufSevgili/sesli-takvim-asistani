@@ -173,9 +173,16 @@ def train_and_evaluate(
 
     train_preds = [eval_model.predict(r["text"])[0] for r in train_rows]
     val_preds = [eval_model.predict(r["text"])[0] for r in val_rows]
+    val_top2_hits = sum(
+        1
+        for r in val_rows
+        if r["intent"] in [lbl for lbl, _ in eval_model.predict_top_k(r["text"], k=2)]
+    )
+    top2_acc = round(val_top2_hits / len(val_rows), 4) if val_rows else 0.0
 
     train_metrics = compute_classification_metrics([r["intent"] for r in train_rows], train_preds)
     val_metrics = compute_classification_metrics([r["intent"] for r in val_rows], val_preds)
+    val_metrics["top2_accuracy"] = top2_acc
 
     errors = []
     for row, pred in zip(val_rows, val_preds):
@@ -199,6 +206,8 @@ def train_and_evaluate(
 
     sample_utterances = [
         "Takvim saat 8 9 arası maçım var 7 de bana hatırlat",
+        "yarin aksam 8 9 arasi mac var 7 de hatirlat",
+        "2 saat sonra ilacimi hatirlat",
         "Yarın 14 15 arası proje toplantısı ekle yarım saat önce uyar",
         "Bugünkü programımı söyle",
         "Yarınki etkinliklerimi listele",
@@ -229,6 +238,7 @@ def train_and_evaluate(
         "total_records": len(records),
         "train_size": len(train_rows),
         "val_size": len(val_rows),
+        "vocab_size": len(final_model.vocab),
         "intent_distribution": intent_counts,
         "train_metrics": train_metrics,
         "val_metrics": val_metrics,
@@ -259,9 +269,9 @@ def _print_report(report: dict[str, Any]) -> None:
     print("Türkçe NLU Model Eğitim ve Değerlendirme Raporu")
     print("=" * 72)
     print(f"Veri Seti       : {report['dataset_path']} ({report['total_records']} örnek)")
-    print(f"Eğitim / Doğr.  : {report['train_size']} / {report['val_size']}")
+    print(f"Eğitim / Doğr.  : {report['train_size']} / {report['val_size']} (Öznitelik Dağarcığı: {report.get('vocab_size', 0)})")
     print(f"Eğitim Accuracy : {report['train_metrics']['accuracy']:.4f} (Macro-F1: {report['train_metrics']['macro_f1']:.4f})")
-    print(f"Doğr.  Accuracy : {report['val_metrics']['accuracy']:.4f} (Macro-F1: {report['val_metrics']['macro_f1']:.4f})")
+    print(f"Doğr.  Accuracy : {report['val_metrics']['accuracy']:.4f} (Macro-F1: {report['val_metrics']['macro_f1']:.4f}, Top-2: {report['val_metrics'].get('top2_accuracy', 0.0):.4f})")
     print(f"Slot Doğruluğu  : {report['slot_metrics']['slot_accuracy']:.4f} ({report['slot_metrics']['exact_match']}/{report['slot_metrics']['total']})")
     print("-" * 72)
     print("Sınıf Bazlı Doğrulama Metrikleri:")

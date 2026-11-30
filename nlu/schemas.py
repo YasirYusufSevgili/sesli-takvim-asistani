@@ -60,6 +60,11 @@ class ParsedCommand:
     clarification_question: Optional[str] = None
     clarification_options: list[str] = field(default_factory=list)
     resolution_notes: list[str] = field(default_factory=list)
+    top_intents: list[tuple[str, float]] = field(default_factory=list)
+    predicted_category: Optional[str] = None
+    suggested_end_time: Optional[str] = None
+    suggested_reminder_time: Optional[str] = None
+    suggested_completions: list[str] = field(default_factory=list)
 
     def to_dict(self) -> dict[str, object]:
         """Yapılandırılmış çıktıyı JSON uyumlu sözlüğe çevirir."""
@@ -68,6 +73,7 @@ class ParsedCommand:
             "normalized_text": self.normalized_text,
             "intent": self.intent,
             "confidence": round(self.confidence, 4),
+            "top_intents": [(lbl, round(prob, 4)) for lbl, prob in self.top_intents],
             "title": self.title,
             "day_offset": self.day_offset,
             "target_date": self.target_date,
@@ -77,6 +83,10 @@ class ParsedCommand:
             "reminder_offset_minutes": self.reminder_offset_minutes,
             "new_start_time": self.new_start_time,
             "new_end_time": self.new_end_time,
+            "predicted_category": self.predicted_category,
+            "suggested_end_time": self.suggested_end_time,
+            "suggested_reminder_time": self.suggested_reminder_time,
+            "suggested_completions": self.suggested_completions,
             "needs_clarification": self.needs_clarification,
             "clarification_reason": self.clarification_reason,
             "clarification_question": self.clarification_question,

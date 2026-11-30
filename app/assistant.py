@@ -118,7 +118,10 @@ class CalendarAssistant:
         return resp
 
     def _dispatch_parsed(self, parsed: ParsedCommand, now: datetime) -> AssistantResponse:
-        if parsed.needs_clarification and parsed.intent in {"add_event_with_reminder", "add_event"}:
+        if parsed.needs_clarification and (
+            parsed.clarification_reason == "low_confidence_intent"
+            or parsed.intent in {"add_event_with_reminder", "add_event"}
+        ):
             self._pending = {"type": parsed.clarification_reason, "parsed": parsed}
             return AssistantResponse(
                 reply_text=parsed.clarification_question or "Komutu biraz daha netleştirir misin?",
@@ -279,6 +282,19 @@ class CalendarAssistant:
                 return AssistantResponse(reply_text=msg, intent="delete_event", action="event_deleted", event=chosen)
             parsed = pending["parsed"]
             return self._apply_event_update(chosen, parsed, now)
+
+        if pending_type == "low_confidence_intent":
+            parsed = pending["parsed"]
+            self._pending = None
+            if re.search(r"\b(?:evet|doğru|aynen|tamam|onay)\b", low):
+                parsed.needs_clarification = False
+                return self._dispatch_parsed(parsed, now)
+            return AssistantResponse(
+                reply_text="Anladım, komutu daha açık yazar veya söyler misin?",
+                intent="cancelled",
+                action="clarification_cancelled",
+                success=False,
+            )
 
         self._pending = None
         return self.handle_text(reply, speak=False)

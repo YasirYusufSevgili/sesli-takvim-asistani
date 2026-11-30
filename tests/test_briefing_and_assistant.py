@@ -177,6 +177,17 @@ class TestBriefingAssistantAndWeb(unittest.TestCase):
         self.assertIn("image/svg+xml", ctype_icon)
         self.assertIn("<svg", icon_bytes.decode("utf-8"))
 
+        status_pred, pred_payload = handle_web_post(
+            ctx,
+            "/api/predict",
+            {"text": "yarin 15.00 te disci randevusu ekle"},
+        )
+        self.assertEqual(status_pred, 200)
+        self.assertEqual(pred_payload["intent"], "add_event")
+        self.assertEqual(pred_payload["predicted_category"], "Sağlık")
+        self.assertEqual(pred_payload["suggested_end_time"], "15:45")
+        self.assertEqual(pred_payload["suggested_reminder_time"], "14:00")
+
 
 if __name__ == "__main__":
     unittest.main()

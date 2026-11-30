@@ -8,7 +8,8 @@ from pathlib import Path
 from typing import Optional
 
 from nlu.model import TurkishIntentClassifier
-from nlu.normalizer import normalize_text
+from nlu.normalizer import canonicalize_turkish_keywords, normalize_text
+from nlu.predictor import predict_event_details
 from nlu.schemas import ParsedCommand
 from nlu.time_parser import extract_event_title, parse_time_and_slots
 
@@ -56,7 +57,7 @@ class NLUPipeline:
             return "add_event"
 
         # Çok net sabah brifingi ifadeleri için koruma
-        if re.search(r"\b(?:sabah\s+brifing\w*|gün\s+başlangıcı|programımı\s+(?:söyle|oku|özetle))\b", norm_text):
+        if re.search(r"\b(?:sabah\s+brifing\w*|gün\s+başlangıcı|programımı\s+(?:söyle|oku|özetle)|güne\s+başlarken)\b", norm_text):
             if predicted_intent not in {"morning_briefing", "list_events"} or confidence < 0.7:
                 return "morning_briefing"
 
@@ -65,12 +66,14 @@ class NLUPipeline:
     def parse(self, text: str, reference_now: Optional[datetime] = None) -> ParsedCommand:
         """Ham Türkçe komutu ayrıştırıp `ParsedCommand` döndürür."""
         raw_text = text.strip()
-        norm_text = normalize_text(raw_text)
+        norm_text = canonicalize_turkish_keywords(raw_text)
 
         if self.model is not None and self.model.is_trained:
             pred_intent, confidence, scores = self.model.predict(raw_text)
+            top_intents = self.model.predict_top_k(raw_text, k=3)
         else:
             pred_intent, confidence, scores = self._heuristic_fallback(norm_text)
+            top_intents = [(pred_intent, confidence)]
 
         time_res = parse_time_and_slots(raw_text, reference_now=reference_now, intent_hint=pred_intent)
         final_intent = self._apply_intent_guardrails(
@@ -91,7 +94,22 @@ class NLUPipeline:
         clarification_question = time_res.clarification_question
         clarification_options = list(time_res.clarification_options)
 
-        # Eksik bilgi kontrolü (sadece ekleme niyetlerinde)
+        # Düşük güven veya eksik bilgi kontrolü
+        if not needs_clarification and confidence < 0.45 and final_intent == pred_intent:
+            needs_clarification = True
+            clarification_reason = "low_confidence_intent"
+            intent_labels_tr = {
+                "add_event_with_reminder": "hatırlatmalı etkinlik eklemek",
+                "add_event": "etkinlik eklemek",
+                "morning_briefing": "günlük program özetini dinlemek",
+                "list_events": "etkinlikleri listelemek",
+                "delete_event": "bir etkinliği silmek",
+                "update_event": "bir etkinliği güncellemek",
+            }
+            guess_desc = intent_labels_tr.get(final_intent, final_intent)
+            clarification_question = f"Tahminimce {guess_desc} istiyorsun. Doğru mu anladım?"
+            clarification_options = ["Evet", "Hayır"]
+
         if not needs_clarification and final_intent in {"add_event_with_reminder", "add_event"}:
             if time_res.start_time is None:
                 needs_clarification = True
@@ -101,6 +119,17 @@ class NLUPipeline:
                 needs_clarification = True
                 clarification_reason = "missing_title"
                 clarification_question = "Bu etkinliği takvime hangi başlıkla kaydedeyim?"
+
+        prediction = predict_event_details(
+            intent=final_intent,
+            title=title,
+            raw_text=raw_text,
+            target_date=time_res.target_date,
+            start_time=time_res.start_time,
+            end_time=time_res.end_time,
+            reminder_time=time_res.reminder_time,
+            top_intents=top_intents,
+        )
 
         return ParsedCommand(
             raw_text=raw_text,
@@ -122,6 +151,11 @@ class NLUPipeline:
             clarification_question=clarification_question,
             clarification_options=clarification_options,
             resolution_notes=list(time_res.resolution_notes),
+            top_intents=top_intents,
+            predicted_category=prediction.category,
+            suggested_end_time=prediction.suggested_end_time,
+            suggested_reminder_time=prediction.suggested_reminder_time,
+            suggested_completions=prediction.suggested_completions,
         )
 
     @staticmethod

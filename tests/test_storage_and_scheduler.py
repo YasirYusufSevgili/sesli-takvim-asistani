@@ -39,6 +39,12 @@ class TestStorageAndScheduler(unittest.TestCase):
         searched = self.repo.search_events("maç")
         self.assertEqual([s.id for s in searched], [e1.id])
 
+        fuzzy_ascii = self.repo.search_events("aksam maci")
+        self.assertEqual([s.id for s in fuzzy_ascii], [e1.id])
+
+        fuzzy_typo = self.repo.search_events("toplantyi")
+        self.assertEqual([s.id for s in fuzzy_typo], [e2.id])
+
         self.assertTrue(self.repo.delete_event(e2.id))
         self.assertIsNone(self.repo.get_event(e2.id))
 

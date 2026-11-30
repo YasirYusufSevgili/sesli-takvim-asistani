@@ -125,6 +125,36 @@ _FILLER_WORDS = {
     "adlı",
     "isimli",
     "olan",
+    "başlangıç",
+    "bitiş",
+    "zaman",
+    "zamanı",
+    "zamanında",
+    "lazım",
+    "gerek",
+    "gerekiyor",
+    "bi",
+    "hatırlatma",
+    "hatırlatıcı",
+    "alarm",
+    "alarmı",
+    "unutturma",
+    "olsun",
+    "diye",
+    "mı",
+    "mi",
+    "mu",
+    "mü",
+    "hadi",
+    "ya",
+    "şey",
+    "boş",
+    "muyum",
+    "müsait",
+    "miyim",
+    "ekleyebilir",
+    "koy",
+    "ayarla",
 }
 
 
@@ -305,9 +335,48 @@ def _extract_reminder_info(text: str) -> tuple[Optional[int], Optional[dict[str,
     return offset_minutes, abs_clock, rem_daypart, has_cue, working
 
 
+def _extract_relative_future_time(text: str, ref: datetime) -> tuple[Optional[datetime], str]:
+    """'2 saat sonra', 'yarım saat sonra', '45 dk sonra' gibi göreli gelecek zamanları çözer."""
+    patterns: list[tuple[str, Optional[int]]] = [
+        (r"\b(?:yarım|0[.,]5)\s*saat\s*sonra\b", 30),
+        (r"\bçeyrek\s*saat\s*sonra\b", 15),
+        (r"\b(?:1\s*buçuk|1[.,]5)\s*saat\s*sonra\b", 90),
+        (r"\b(\d{1,2})\s*saat\s*sonra\b", None),
+        (r"\b(\d{1,3})\s*(?:dakika|dk)\s*sonra\b", None),
+    ]
+    for idx, (pat, fixed_mins) in enumerate(patterns):
+        m = re.search(pat, text)
+        if m:
+            if fixed_mins is not None:
+                delta_mins = fixed_mins
+            elif idx == 3:
+                delta_mins = int(m.group(1)) * 60
+            else:
+                delta_mins = int(m.group(1))
+            target_dt = ref + timedelta(minutes=delta_mins)
+            cleaned = (text[: m.start()] + " " + text[m.end() :]).strip()
+            cleaned = re.sub(r"\s+", " ", cleaned).strip()
+            return target_dt, cleaned
+    return None, text
+
+
 def _extract_time_tokens(text: str) -> tuple[Optional[dict[str, object]], Optional[dict[str, object]], str]:
     """Metinden başlangıç ve bitiş saat tokenlarını çıkarır ve kalan metni döndürür."""
     working = text
+
+    # 0. "başlangıç HH[:MM] bitiş HH[:MM]"
+    m = re.search(
+        r"\bbaşlangıç\s+(\d{1,2})(?:[:.](\d{2}))?\s+bitiş\s+(\d{1,2})(?:[:.](\d{2}))?\b",
+        working,
+    )
+    if m:
+        h1, m1 = int(m.group(1)), int(m.group(2) or 0)
+        h2, m2 = int(m.group(3)), int(m.group(4) or 0)
+        if 0 <= h1 <= 23 and 0 <= m1 <= 59 and 0 <= h2 <= 23 and 0 <= m2 <= 59:
+            t1 = _parse_clock_token(h1, m1, m.group(1).startswith("0") and len(m.group(1)) == 2, h1 >= 13)
+            t2 = _parse_clock_token(h2, m2, m.group(3).startswith("0") and len(m.group(3)) == 2, h2 >= 13)
+            cleaned = (working[: m.start()] + " " + working[m.end() :]).strip()
+            return t1, t2, cleaned
 
     # 1. HH:MM - HH:MM or HH.MM - HH.MM
     m = re.search(r"\b(\d{1,2})[:.](\d{2})\s*[-–]\s*(\d{1,2})[:.](\d{2})(?:'?(?:arası\w*|de|da|te|ta))?", working)
@@ -352,7 +421,7 @@ def _extract_time_tokens(text: str) -> tuple[Optional[dict[str, object]], Option
             return t1, t2, cleaned
 
     # 4. Single times (iterate up to 2 matches in case update has "from X to Y" without standard connector)
-    loc_or_dat = r"(?:'?(?:deki|daki|teki|taki|de|da|te|ta|e|a|ye|ya))"
+    loc_or_dat = r"(?:\s*'?\s*(?:deki|daki|teki|taki|de|da|te|ta|e|a|ye|ya))"
     single_patterns = [
         # HH:MM or HH.MM
         rf"\b(?:saat\s+)?(\d{{1,2}})[:.](\d{{2}}){loc_or_dat}?\b",
@@ -366,8 +435,8 @@ def _extract_time_tokens(text: str) -> tuple[Optional[dict[str, object]], Option
         rf"\bsaat\s+(\d{{1,2}}){loc_or_dat}?\b",
         # H'de / H de
         rf"\b(\d{{1,2}})(?:\s*'|\s+)(?:deki|daki|teki|taki|de|da|te|ta|e|a|ye|ya)\b",
-        # H'de attached without space (e.g. 7'de, 14'teki)
-        r"\b(\d{1,2})'(?:deki|daki|teki|taki|de|da|te|ta|e|a|ye|ya)\b",
+        # H'de attached without space (e.g. 7'de, 14'teki, 8de, 14te)
+        r"\b(\d{1,2})'?(?:deki|daki|teki|taki|de|da|te|ta|ye|ya)\b",
     ]
 
     for idx, pat in enumerate(single_patterns):
@@ -501,8 +570,11 @@ def parse_time_and_slots(
     offset_minutes, abs_rem_clock, rem_daypart, has_cue, without_reminder = _extract_reminder_info(without_date)
     daypart = _extract_daypart(without_reminder)
 
+    # Göreli gelecek zaman ("2 saat sonra", "30 dk sonra") kontrolü
+    rel_future_dt, without_rel_future = _extract_relative_future_time(without_reminder, ref)
+
     # Tarih ifadelerini başlık çıkarmadan önce temizleyebilmek için tutuyoruz
-    start_tok, end_tok, without_time = _extract_time_tokens(without_reminder)
+    start_tok, end_tok, without_time = _extract_time_tokens(without_rel_future)
 
     # Eğer güncelleme komutunda iki ayrı saat varsa (örn. "saat 14'teki toplantıyı 16'ya al")
     second_start_tok = None
@@ -567,6 +639,13 @@ def parse_time_and_slots(
                 f"yoksa akşam ({raw_h + 12:02d}:{raw_m:02d}) mı olsun?"
             )
             result.clarification_options = ["sabah", "akşam"]
+    elif rel_future_dt is not None:
+        result.day_offset = (rel_future_dt.date() - ref.date()).days
+        result.target_date = rel_future_dt.date().isoformat()
+        result.start_time = rel_future_dt.strftime("%H:%M")
+        result.resolution_notes.append(
+            f"Göreli zaman ifadesi {result.target_date} {result.start_time} olarak çözümlendi."
+        )
 
     # Güncelleme komutunda ikinci zaman varsa new_start_time / new_end_time doldur
     if second_start_tok is not None:
@@ -581,7 +660,7 @@ def parse_time_and_slots(
 
     # Hatırlatma saatini hesapla
     if offset_minutes is not None and result.start_time is not None:
-        start_dt = datetime.strptime(f"{target_date} {result.start_time}", "%Y-%m-%d %H:%M")
+        start_dt = datetime.strptime(f"{result.target_date} {result.start_time}", "%Y-%m-%d %H:%M")
         rem_dt = start_dt - timedelta(minutes=offset_minutes)
         result.reminder_time = rem_dt.strftime("%H:%M")
         if offset_minutes <= 0:
@@ -625,6 +704,9 @@ def parse_time_and_slots(
                     f"Hatırlatma saati ({result.reminder_time}) etkinlik başlangıç saatinden ({result.start_time}) "
                     "sonra veya aynı görünüyor. Hatırlatmayı etkinlikten önce hangi saate kurayım?"
                 )
+    elif rel_future_dt is not None and start_tok is None and has_cue and result.start_time is not None:
+        # Örn: "2 saat sonra ilacımı hatırlat" -> hatırlatma tam o gelecek saatte
+        result.reminder_time = result.start_time
 
     return result
 

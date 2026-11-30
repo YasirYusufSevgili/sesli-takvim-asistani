@@ -126,6 +126,11 @@ HTML_PAGE = """<!DOCTYPE html>
       margin-top: 12px; padding: 12px 14px; border-radius: 10px;
       background: #0f1730; border-left: 3px solid var(--accent); font-size: 0.95rem; line-height: 1.45;
     }
+    .predict-box {
+      margin-top: 10px; padding: 10px 12px; border-radius: 10px;
+      background: #0d152b; border: 1px dashed var(--border); font-size: 0.84rem; color: var(--muted);
+    }
+    .predict-box strong { color: #dbe5ff; }
     .event-list { display: flex; flex-direction: column; gap: 10px; }
     .event-item {
       display: flex; justify-content: space-between; align-items: center; gap: 12px;
@@ -180,6 +185,10 @@ HTML_PAGE = """<!DOCTYPE html>
             <span class="chip" data-cmd="Bugünkü programımı söyle">Bugünkü program</span>
             <span class="chip" data-cmd="Yarınki etkinlikleri göster">Yarınki etkinlikler</span>
             <span class="chip" data-cmd="Maçı iptal et">Maçı iptal et</span>
+          </div>
+          <div id="predictBox" class="predict-box" style="display: none;">
+            <div id="predictSummary"></div>
+            <div id="predictCompletions" class="chips" style="margin-top: 6px;"></div>
           </div>
           <div id="replyBox" class="reply-box">Komutunuzu yazın veya mikrofona konuşun.</div>
           <div id="clarifyRow" class="chips" style="display: none;"></div>
@@ -319,6 +328,52 @@ HTML_PAGE = """<!DOCTYPE html>
       renderState(data);
     }
 
+    const INTENT_TR = {
+      add_event_with_reminder: "Hatırlatmalı Etkinlik Ekle",
+      add_event: "Etkinlik Ekle",
+      morning_briefing: "Sabah Brifingi",
+      list_events: "Etkinlikleri Listele",
+      delete_event: "Etkinlik Sil",
+      update_event: "Etkinlik Güncelle",
+    };
+    let predictTimer = null;
+
+    async function updateLivePrediction(text) {
+      const box = $("predictBox");
+      if (!text.trim()) {
+        box.style.display = "none";
+        return;
+      }
+      const p = await api("/api/predict", "POST", { text });
+      const label = INTENT_TR[p.intent] || p.intent;
+      const pct = Math.round((p.confidence || 0) * 100);
+      const parts = [
+        `<strong>Model Tahmini:</strong> ${label} (%${pct})`,
+        p.predicted_category ? `Kategori: <strong>${p.predicted_category}</strong>` : "",
+        p.title ? `Başlık: <strong>${p.title}</strong>` : "",
+        p.start_time ? `Saat: <strong>${p.start_time}${p.end_time ? "-" + p.end_time : (p.suggested_end_time ? " (tahmini bitiş " + p.suggested_end_time + ")" : "")}</strong>` : "",
+        p.reminder_time ? `Hatırlatma: <strong>${p.reminder_time}</strong>` : (p.suggested_reminder_time ? `Önerilen Hatırlatma: <strong>${p.suggested_reminder_time}</strong>` : ""),
+      ].filter(Boolean);
+      $("predictSummary").innerHTML = parts.join(" • ");
+      const compEl = $("predictCompletions");
+      if (p.suggested_completions && p.suggested_completions.length) {
+        compEl.innerHTML = p.suggested_completions
+          .map((c) => `<span class="chip" onclick="appendCompletion('${c.replace(/'/g, "\\'")}')">+ ${c}</span>`)
+          .join("");
+      } else {
+        compEl.innerHTML = "";
+      }
+      box.style.display = "block";
+    }
+
+    window.appendCompletion = (phrase) => {
+      const inp = $("cmdInput");
+      const cur = inp.value.trim();
+      inp.value = cur ? `${cur} ${phrase}` : phrase;
+      inp.focus();
+      updateLivePrediction(inp.value);
+    };
+
     async function sendCommand(text) {
       if (!text.trim()) return;
       const res = await api("/api/command", "POST", { text });
@@ -335,6 +390,7 @@ HTML_PAGE = """<!DOCTYPE html>
         clarRow.innerHTML = "";
       }
       $("cmdInput").value = "";
+      $("predictBox").style.display = "none";
       await refreshState();
     }
 
@@ -353,6 +409,10 @@ HTML_PAGE = """<!DOCTYPE html>
     $("sendBtn").addEventListener("click", () => sendCommand($("cmdInput").value));
     $("cmdInput").addEventListener("keydown", (e) => {
       if (e.key === "Enter") sendCommand($("cmdInput").value);
+    });
+    $("cmdInput").addEventListener("input", (e) => {
+      clearTimeout(predictTimer);
+      predictTimer = setTimeout(() => updateLivePrediction(e.target.value), 220);
     });
     document.querySelectorAll(".chip[data-cmd]").forEach((el) => {
       el.addEventListener("click", () => sendCommand(el.getAttribute("data-cmd")));
@@ -472,6 +532,13 @@ def handle_web_get(ctx: AppContext, path: str) -> tuple[int, str, bytes]:
 
 def handle_web_post(ctx: AppContext, path: str, body: dict[str, Any]) -> tuple[int, dict[str, Any]]:
     """POST JSON API isteklerini işler; (status, response_dict) döndürür."""
+    if path == "/api/predict":
+        text = str(body.get("text", "")).strip()
+        if not text:
+            return HTTPStatus.OK, {"intent": "unknown", "confidence": 0.0, "suggested_completions": []}
+        parsed = ctx.nlu.parse(text, reference_now=ctx.clock.now())
+        return HTTPStatus.OK, parsed.to_dict()
+
     if path == "/api/command":
         text = str(body.get("text", "")).strip()
         resp = ctx.assistant.handle_text(text, speak=bool(body.get("speak", False)))

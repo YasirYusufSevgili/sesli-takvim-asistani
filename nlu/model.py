@@ -10,33 +10,54 @@ from collections import Counter
 from pathlib import Path
 from typing import Iterable
 
-from nlu.normalizer import replace_number_words
+from nlu.normalizer import fold_turkish_ascii, replace_number_words
 from nlu.schemas import INTENTS
 
 
 def _featurize_text(text: str) -> list[str]:
-    """Metinden kelime 1-gram, 2-gram ve karakter 3/4-gram öznitelikleri üretir."""
+    """Metinden Türkçe + ASCII katlanmış kelime, 2-gram, karakter n-gramı ve ipucu öznitelikleri üretir."""
     normalized = replace_number_words(text)
-    # Saat/dakika sayıları yerine genelleştirilmiş <num> belirteci kullan
     masked = re.sub(r"\b\d+(?:[:.]\d+)?\b", "<num>", normalized)
     tokens = re.findall(r"[\w<>ğüşıöçĞÜŞİÖÇ']+", masked)
+    folded_tokens = [fold_turkish_ascii(t) if t != "<num>" else "<num>" for t in tokens]
+
     features: list[str] = []
 
     for tok in tokens:
         features.append(f"w:{tok}")
+    for tok in folded_tokens:
+        features.append(f"a:{tok}")
 
     for i in range(len(tokens) - 1):
         features.append(f"w2:{tokens[i]}_{tokens[i + 1]}")
+        features.append(f"a2:{folded_tokens[i]}_{folded_tokens[i + 1]}")
 
-    # Türkçe ek yapısını yakalamak için kelime içi karakter n-gramları
-    for tok in tokens:
+    # Türkçe ek ve yazım hatası genellemesi için karakter 3/4/5-gramları
+    for tok in folded_tokens:
         if tok == "<num>":
             continue
         padded = f"^{tok}$"
-        for n in (3, 4):
+        for n in (3, 4, 5):
             if len(padded) >= n:
                 for idx in range(len(padded) - n + 1):
                     features.append(f"c{n}:{padded[idx : idx + n]}")
+
+    # Alan ipucu meta-öznitelikleri
+    folded_text = fold_turkish_ascii(normalized)
+    if re.search(r"\b(?:hatirlat\w*|uyar\w*|haber\s*ver\w*|bildir\w*|alarm\w*|unutturma\w*)\b", folded_text):
+        features.append("cue:reminder")
+    if re.search(r"\b(?:sil\w*|iptal\w*|kaldir\w*|vazgec\w*|cikar\w*)\b", folded_text):
+        features.append("cue:delete")
+    if re.search(r"\b(?:guncelle\w*|degistir\w*|ertele\w*|tasi\w*|cek\b|al\b|uzat\w*|kisalt\w*)\b", folded_text):
+        features.append("cue:update")
+    if re.search(r"\b(?:listele\w*|goster\w*|neler\s+var|hangi\s+etkinlik\w*|musait\s+miyim|bos\s+muyum)\b", folded_text):
+        features.append("cue:list")
+    if re.search(r"\b(?:brifing\w*|gunaydin|gun\s+baslangic\w*|ozet\w*|programimi\s+soyle|programimi\s+oku)\b", folded_text):
+        features.append("cue:briefing")
+    if re.search(r"\b(?:saat|dakika|dk)\s+sonra\b", folded_text):
+        features.append("cue:relative_future")
+    if re.search(r"\b(?:arasi|baslangic|kadar)\b", folded_text):
+        features.append("cue:time_range")
 
     return features
 
@@ -47,9 +68,9 @@ class TurkishIntentClassifier:
     def __init__(
         self,
         labels: tuple[str, ...] = INTENTS,
-        learning_rate: float = 0.6,
+        learning_rate: float = 0.55,
         l2_reg: float = 1e-4,
-        epochs: int = 180,
+        epochs: int = 240,
         seed: int = 42,
     ) -> None:
         self.labels: list[str] = list(labels)
@@ -171,6 +192,12 @@ class TurkishIntentClassifier:
         scores = self.predict_proba(text)
         best_label = max(scores, key=lambda k: scores[k])
         return best_label, scores[best_label], scores
+
+    def predict_top_k(self, text: str, k: int = 3) -> list[tuple[str, float]]:
+        """En olası k niyet sınıfını azalan olasılık sırasıyla döndürür."""
+        scores = self.predict_proba(text)
+        ranked = sorted(scores.items(), key=lambda item: item[1], reverse=True)
+        return ranked[:k]
 
     def save(self, path: str | Path) -> Path:
         """Eğitilen modeli JSON formatında diske kaydeder."""

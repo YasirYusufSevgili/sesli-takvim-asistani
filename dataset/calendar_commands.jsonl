@@ -1,0 +1,180 @@
+{"text": "Takvim saat 8 9 arası maçım var 7 de bana hatırlat", "intent": "add_event_with_reminder", "reference_time": "2026-11-30T14:00:00", "slots": {"title": "Maç", "day_offset": 0, "start_time": "20:00", "end_time": "21:00", "reminder_time": "19:00", "reminder_offset_minutes": null}}
+{"text": "Yarın 14 15 arası proje toplantısı ekle yarım saat önce uyar", "intent": "add_event_with_reminder", "reference_time": "2026-11-30T14:00:00", "slots": {"title": "Proje Toplantısı", "day_offset": 1, "start_time": "14:00", "end_time": "15:00", "reminder_time": "13:30", "reminder_offset_minutes": 30}}
+{"text": "Akşam 20.00-21.00 arası halı saha maçı ekle bir saat önce hatırlat", "intent": "add_event_with_reminder", "reference_time": "2026-11-30T11:00:00", "slots": {"title": "Halı Saha Maçı", "day_offset": 0, "start_time": "20:00", "end_time": "21:00", "reminder_time": "19:00", "reminder_offset_minutes": 60}}
+{"text": "Yarın sabah 9 buçukta doktor randevusu ekle 15 dakika önce uyar", "intent": "add_event_with_reminder", "reference_time": "2026-11-30T11:00:00", "slots": {"title": "Doktor Randevusu", "day_offset": 1, "start_time": "09:30", "end_time": null, "reminder_time": "09:15", "reminder_offset_minutes": 15}}
+{"text": "Bugün 16 ile 17 arası müşteri sunumu var on beş dakika önce haber ver", "intent": "add_event_with_reminder", "reference_time": "2026-11-30T10:00:00", "slots": {"title": "Müşteri Sunumu", "day_offset": 0, "start_time": "16:00", "end_time": "17:00", "reminder_time": "15:45", "reminder_offset_minutes": 15}}
+{"text": "Yarın öğleden sonra 3'te dişçi randevum var 14.30'da bana hatırlat", "intent": "add_event_with_reminder", "reference_time": "2026-11-30T10:00:00", "slots": {"title": "Dişçi Randevusu", "day_offset": 1, "start_time": "15:00", "end_time": null, "reminder_time": "14:30", "reminder_offset_minutes": null}}
+{"text": "Saat 18.30'da yoga dersi ekle yarım saat önce hatırlat", "intent": "add_event_with_reminder", "reference_time": "2026-11-30T10:00:00", "slots": {"title": "Yoga Dersi", "day_offset": 0, "start_time": "18:30", "end_time": null, "reminder_time": "18:00", "reminder_offset_minutes": 30}}
+{"text": "Yarın sabah sekiz dokuz arası koşu planla yedi buçukta uyar", "intent": "add_event_with_reminder", "reference_time": "2026-11-30T10:00:00", "slots": {"title": "Koşu", "day_offset": 1, "start_time": "08:00", "end_time": "09:00", "reminder_time": "07:30", "reminder_offset_minutes": null}}
+{"text": "Bugün 15:00-16:30 arası ekip değerlendirmesi ekle çeyrek saat önce uyar", "intent": "add_event_with_reminder", "reference_time": "2026-11-30T10:00:00", "slots": {"title": "Ekip Değerlendirmesi", "day_offset": 0, "start_time": "15:00", "end_time": "16:30", "reminder_time": "14:45", "reminder_offset_minutes": 15}}
+{"text": "Akşam 19.00'da İngilizce dersi var 18.00'da hatırlat", "intent": "add_event_with_reminder", "reference_time": "2026-11-30T12:00:00", "slots": {"title": "İngilizce Dersi", "day_offset": 0, "start_time": "19:00", "end_time": null, "reminder_time": "18:00", "reminder_offset_minutes": null}}
+{"text": "Yarın akşam 20'de tiyatro oyunu var iki saat önce haber ver", "intent": "add_event_with_reminder", "reference_time": "2026-11-30T12:00:00", "slots": {"title": "Tiyatro Oyunu", "day_offset": 1, "start_time": "20:00", "end_time": null, "reminder_time": "18:00", "reminder_offset_minutes": 120}}
+{"text": "Bugün öğleden sonra 14.00'te bütçe toplantısı ekle 20 dakika önce uyar", "intent": "add_event_with_reminder", "reference_time": "2026-11-30T09:00:00", "slots": {"title": "Bütçe Toplantısı", "day_offset": 0, "start_time": "14:00", "end_time": null, "reminder_time": "13:40", "reminder_offset_minutes": 20}}
+{"text": "Ertesi gün sabah 10'dan 11'e kadar eğitim var 9 buçukta hatırlat", "intent": "add_event_with_reminder", "reference_time": "2026-11-30T09:00:00", "slots": {"title": "Eğitim", "day_offset": 2, "start_time": "10:00", "end_time": "11:00", "reminder_time": "09:30", "reminder_offset_minutes": null}}
+{"text": "Saat 17.30'da aile yemeği ekle bir saat önce bana hatırlat", "intent": "add_event_with_reminder", "reference_time": "2026-11-30T10:00:00", "slots": {"title": "Aile Yemeği", "day_offset": 0, "start_time": "17:30", "end_time": null, "reminder_time": "16:30", "reminder_offset_minutes": 60}}
+{"text": "Yarın 13.00-14.00 arası teknik mülakatım var yarım saat önce uyar", "intent": "add_event_with_reminder", "reference_time": "2026-11-30T10:00:00", "slots": {"title": "Teknik Mülakatı", "day_offset": 1, "start_time": "13:00", "end_time": "14:00", "reminder_time": "12:30", "reminder_offset_minutes": 30}}
+{"text": "Akşam 9 buçuk 10 buçuk arası kitap okuma ekle 15 dk önce hatırlat", "intent": "add_event_with_reminder", "reference_time": "2026-11-30T12:00:00", "slots": {"title": "Kitap Okuma", "day_offset": 0, "start_time": "21:30", "end_time": "22:30", "reminder_time": "21:15", "reminder_offset_minutes": 15}}
+{"text": "Bugün saat on dörtte fizik dersi var 13.30'da bildir", "intent": "add_event_with_reminder", "reference_time": "2026-11-30T09:00:00", "slots": {"title": "Fizik Dersi", "day_offset": 0, "start_time": "14:00", "end_time": null, "reminder_time": "13:30", "reminder_offset_minutes": null}}
+{"text": "Yarın sabah 08:30-09:30 arası kahvaltı toplantısı ekle 30 dakika önce hatırlat", "intent": "add_event_with_reminder", "reference_time": "2026-11-30T09:00:00", "slots": {"title": "Kahvaltı Toplantısı", "day_offset": 1, "start_time": "08:30", "end_time": "09:30", "reminder_time": "08:00", "reminder_offset_minutes": 30}}
+{"text": "Saat 19 20 arası yüzme antrenmanı var 18.15'te bana hatırlat", "intent": "add_event_with_reminder", "reference_time": "2026-11-30T12:00:00", "slots": {"title": "Yüzme Antrenmanı", "day_offset": 0, "start_time": "19:00", "end_time": "20:00", "reminder_time": "18:15", "reminder_offset_minutes": null}}
+{"text": "Yarın akşam 7'de müzik kursu ekle yarım saat önce haber ver", "intent": "add_event_with_reminder", "reference_time": "2026-11-30T12:00:00", "slots": {"title": "Müzik Kursu", "day_offset": 1, "start_time": "19:00", "end_time": null, "reminder_time": "18:30", "reminder_offset_minutes": 30}}
+{"text": "Bugün saat 16:00'da veli görüşmesi var 45 dakika önce uyar", "intent": "add_event_with_reminder", "reference_time": "2026-11-30T10:00:00", "slots": {"title": "Veli Görüşmesi", "day_offset": 0, "start_time": "16:00", "end_time": null, "reminder_time": "15:15", "reminder_offset_minutes": 45}}
+{"text": "Öbür gün 15 16 arası sprint planlama ekle 10 dakika önce hatırlat", "intent": "add_event_with_reminder", "reference_time": "2026-11-30T10:00:00", "slots": {"title": "Sprint Planlama", "day_offset": 2, "start_time": "15:00", "end_time": "16:00", "reminder_time": "14:50", "reminder_offset_minutes": 10}}
+{"text": "Yarın 17:45'te kargo teslimatı var 15 dakika önce uyar", "intent": "add_event_with_reminder", "reference_time": "2026-11-30T10:00:00", "slots": {"title": "Kargo Teslimatı", "day_offset": 1, "start_time": "17:45", "end_time": null, "reminder_time": "17:30", "reminder_offset_minutes": 15}}
+{"text": "Akşam 21.00'de film izleme etkinliği ekle bir saat önce hatırlat", "intent": "add_event_with_reminder", "reference_time": "2026-11-30T12:00:00", "slots": {"title": "Film İzleme", "day_offset": 0, "start_time": "21:00", "end_time": null, "reminder_time": "20:00", "reminder_offset_minutes": 60}}
+{"text": "Saat 15.30'da banka görüşmem var 15.00'da bana hatırlat", "intent": "add_event_with_reminder", "reference_time": "2026-11-30T10:00:00", "slots": {"title": "Banka Görüşmesi", "day_offset": 0, "start_time": "15:30", "end_time": null, "reminder_time": "15:00", "reminder_offset_minutes": null}}
+{"text": "Yarın sabah 11.00-12.00 arası ürün demosu ekle 20 dk önce uyar", "intent": "add_event_with_reminder", "reference_time": "2026-11-30T10:00:00", "slots": {"title": "Ürün Demosu", "day_offset": 1, "start_time": "11:00", "end_time": "12:00", "reminder_time": "10:40", "reminder_offset_minutes": 20}}
+{"text": "Bugün 18 19 arası basketbol maçı ekle 5 buçukta hatırlat", "intent": "add_event_with_reminder", "reference_time": "2026-11-30T12:00:00", "slots": {"title": "Basketbol Maçı", "day_offset": 0, "start_time": "18:00", "end_time": "19:00", "reminder_time": "17:30", "reminder_offset_minutes": null}}
+{"text": "Yarın öğleden sonra 4 5 arası tez danışmanlığı var 15.30'da uyar", "intent": "add_event_with_reminder", "reference_time": "2026-11-30T12:00:00", "slots": {"title": "Tez Danışmanlığı", "day_offset": 1, "start_time": "16:00", "end_time": "17:00", "reminder_time": "15:30", "reminder_offset_minutes": null}}
+{"text": "Saat 20.30'da çevrimiçi seminer var yarım saat önce alarm kur", "intent": "add_event_with_reminder", "reference_time": "2026-11-30T12:00:00", "slots": {"title": "Çevrimiçi Seminer", "day_offset": 0, "start_time": "20:30", "end_time": null, "reminder_time": "20:00", "reminder_offset_minutes": 30}}
+{"text": "Yarın sabah 09.00'da kan tahlili var bir buçuk saat önce uyar", "intent": "add_event_with_reminder", "reference_time": "2026-11-30T12:00:00", "slots": {"title": "Kan Tahlili", "day_offset": 1, "start_time": "09:00", "end_time": null, "reminder_time": "07:30", "reminder_offset_minutes": 90}}
+{"text": "Bugün saat 15 16 arası ekip toplantısı ekle", "intent": "add_event", "reference_time": "2026-11-30T10:00:00", "slots": {"title": "Ekip Toplantısı", "day_offset": 0, "start_time": "15:00", "end_time": "16:00", "reminder_time": null}}
+{"text": "Yarın 10.00-11.30 arası tasarım incelemesi kaydet", "intent": "add_event", "reference_time": "2026-11-30T10:00:00", "slots": {"title": "Tasarım İncelemesi", "day_offset": 1, "start_time": "10:00", "end_time": "11:30", "reminder_time": null}}
+{"text": "Akşam 19.00'da tenis maçım var", "intent": "add_event", "reference_time": "2026-11-30T10:00:00", "slots": {"title": "Tenis Maçı", "day_offset": 0, "start_time": "19:00", "end_time": null, "reminder_time": null}}
+{"text": "Yarın sabah 08:30'da kahvaltı buluşması oluştur", "intent": "add_event", "reference_time": "2026-11-30T10:00:00", "slots": {"title": "Kahvaltı Buluşması", "day_offset": 1, "start_time": "08:30", "end_time": null, "reminder_time": null}}
+{"text": "Takvime bugün 17.30'da berber randevusu yaz", "intent": "add_event", "reference_time": "2026-11-30T10:00:00", "slots": {"title": "Berber Randevusu", "day_offset": 0, "start_time": "17:30", "end_time": null, "reminder_time": null}}
+{"text": "Yarın öğleden sonra 2 3 arası müşteri görüşmesi planla", "intent": "add_event", "reference_time": "2026-11-30T10:00:00", "slots": {"title": "Müşteri Görüşmesi", "day_offset": 1, "start_time": "14:00", "end_time": "15:00", "reminder_time": null}}
+{"text": "Bugün saat 21.00'de voleybol antrenmanı ekle", "intent": "add_event", "reference_time": "2026-11-30T12:00:00", "slots": {"title": "Voleybol Antrenmanı", "day_offset": 0, "start_time": "21:00", "end_time": null, "reminder_time": null}}
+{"text": "Ertesi gün 13.00-14.00 arası kod gözden geçirme toplantısı ekle", "intent": "add_event", "reference_time": "2026-11-30T10:00:00", "slots": {"title": "Kod Gözden Geçirme Toplantısı", "day_offset": 2, "start_time": "13:00", "end_time": "14:00", "reminder_time": null}}
+{"text": "Saat 16 buçukta pilates dersim var", "intent": "add_event", "reference_time": "2026-11-30T10:00:00", "slots": {"title": "Pilates Dersi", "day_offset": 0, "start_time": "16:30", "end_time": null, "reminder_time": null}}
+{"text": "Yarın sabah 9'dan 10'a kadar yoga dersi kaydet", "intent": "add_event", "reference_time": "2026-11-30T10:00:00", "slots": {"title": "Yoga Dersi", "day_offset": 1, "start_time": "09:00", "end_time": "10:00", "reminder_time": null}}
+{"text": "Bugün 14:15'te noter randevusu ekle", "intent": "add_event", "reference_time": "2026-11-30T10:00:00", "slots": {"title": "Noter Randevusu", "day_offset": 0, "start_time": "14:15", "end_time": null, "reminder_time": null}}
+{"text": "Akşam sekizde arkadaşlarla akşam yemeği var", "intent": "add_event", "reference_time": "2026-11-30T10:00:00", "slots": {"title": "Arkadaşlarla Akşam Yemeği", "day_offset": 0, "start_time": "20:00", "end_time": null, "reminder_time": null}}
+{"text": "Yarın 15 ile 16 arası mimari toplantı oluştur", "intent": "add_event", "reference_time": "2026-11-30T10:00:00", "slots": {"title": "Mimari Toplantı", "day_offset": 1, "start_time": "15:00", "end_time": "16:00", "reminder_time": null}}
+{"text": "Takvime saat 18.00'da gitar dersi ekler misin", "intent": "add_event", "reference_time": "2026-11-30T10:00:00", "slots": {"title": "Gitar Dersi", "day_offset": 0, "start_time": "18:00", "end_time": null, "reminder_time": null}}
+{"text": "Öbür gün sabah 09:00-11:00 arası atölye çalışması ekle", "intent": "add_event", "reference_time": "2026-11-30T10:00:00", "slots": {"title": "Atölye Çalışması", "day_offset": 2, "start_time": "09:00", "end_time": "11:00", "reminder_time": null}}
+{"text": "Bugün saat 19.30'da konser etkinliği yaz", "intent": "add_event", "reference_time": "2026-11-30T10:00:00", "slots": {"title": "Konser", "day_offset": 0, "start_time": "19:30", "end_time": null, "reminder_time": null}}
+{"text": "Yarın öğlen 12.30'da öğle yemeği planla", "intent": "add_event", "reference_time": "2026-11-30T10:00:00", "slots": {"title": "Öğle Yemeği", "day_offset": 1, "start_time": "12:30", "end_time": null, "reminder_time": null}}
+{"text": "Saat on yedide fizik tedavi randevum var", "intent": "add_event", "reference_time": "2026-11-30T10:00:00", "slots": {"title": "Fizik Tedavi Randevusu", "day_offset": 0, "start_time": "17:00", "end_time": null, "reminder_time": null}}
+{"text": "Yarın 16.00-17.00 arası strateji sunumu kaydet", "intent": "add_event", "reference_time": "2026-11-30T10:00:00", "slots": {"title": "Strateji Sunumu", "day_offset": 1, "start_time": "16:00", "end_time": "17:00", "reminder_time": null}}
+{"text": "Bugün saat 20 22 arası sinema programı var", "intent": "add_event", "reference_time": "2026-11-30T10:00:00", "slots": {"title": "Sinema", "day_offset": 0, "start_time": "20:00", "end_time": "22:00", "reminder_time": null}}
+{"text": "Yarın sabah 10.15'te haftalık durum toplantısı ekle", "intent": "add_event", "reference_time": "2026-11-30T10:00:00", "slots": {"title": "Haftalık Durum Toplantısı", "day_offset": 1, "start_time": "10:15", "end_time": null, "reminder_time": null}}
+{"text": "Akşam 18.45'te köpek yürüyüşü ekle", "intent": "add_event", "reference_time": "2026-11-30T10:00:00", "slots": {"title": "Köpek Yürüyüşü", "day_offset": 0, "start_time": "18:45", "end_time": null, "reminder_time": null}}
+{"text": "Yarın 14 15 arası veri bilimi semineri oluştur", "intent": "add_event", "reference_time": "2026-11-30T10:00:00", "slots": {"title": "Veri Bilimi Semineri", "day_offset": 1, "start_time": "14:00", "end_time": "15:00", "reminder_time": null}}
+{"text": "Bugün saat 15.00'te araç bakımı randevusu ekle", "intent": "add_event", "reference_time": "2026-11-30T10:00:00", "slots": {"title": "Araç Bakımı Randevusu", "day_offset": 0, "start_time": "15:00", "end_time": null, "reminder_time": null}}
+{"text": "Yarın akşam 19.00-20.30 arası dil kursu kaydet", "intent": "add_event", "reference_time": "2026-11-30T10:00:00", "slots": {"title": "Dil Kursu", "day_offset": 1, "start_time": "19:00", "end_time": "20:30", "reminder_time": null}}
+{"text": "Takvime 13.30'da kütüphane çalışması ekle", "intent": "add_event", "reference_time": "2026-11-30T10:00:00", "slots": {"title": "Kütüphane Çalışması", "day_offset": 0, "start_time": "13:30", "end_time": null, "reminder_time": null}}
+{"text": "Yarın öğleden sonra 15.00'te veteriner randevusu var", "intent": "add_event", "reference_time": "2026-11-30T10:00:00", "slots": {"title": "Veteriner Randevusu", "day_offset": 1, "start_time": "15:00", "end_time": null, "reminder_time": null}}
+{"text": "Bugün 16.00-16.30 arası kahve molası planla", "intent": "add_event", "reference_time": "2026-11-30T10:00:00", "slots": {"title": "Kahve Molası", "day_offset": 0, "start_time": "16:00", "end_time": "16:30", "reminder_time": null}}
+{"text": "Yarın 17.00'de mentorluk görüşmesi ekle", "intent": "add_event", "reference_time": "2026-11-30T10:00:00", "slots": {"title": "Mentorluk Görüşmesi", "day_offset": 1, "start_time": "17:00", "end_time": null, "reminder_time": null}}
+{"text": "Akşam 21.30'da çevrimiçi oyun etkinliği ekle", "intent": "add_event", "reference_time": "2026-11-30T10:00:00", "slots": {"title": "Çevrimiçi Oyun", "day_offset": 0, "start_time": "21:30", "end_time": null, "reminder_time": null}}
+{"text": "Bugünkü programımı söyle", "intent": "morning_briefing", "reference_time": "2026-11-30T08:00:00", "slots": {"day_offset": 0}}
+{"text": "Sabah brifingini oku", "intent": "morning_briefing", "reference_time": "2026-11-30T08:00:00", "slots": {"day_offset": 0}}
+{"text": "Günaydın bugünkü planımı özetle", "intent": "morning_briefing", "reference_time": "2026-11-30T08:00:00", "slots": {"day_offset": 0}}
+{"text": "Bugün gün başlangıcı özetini sesli oku", "intent": "morning_briefing", "reference_time": "2026-11-30T08:00:00", "slots": {"day_offset": 0}}
+{"text": "Günlük programımı sesli olarak özetler misin", "intent": "morning_briefing", "reference_time": "2026-11-30T08:00:00", "slots": {"day_offset": 0}}
+{"text": "Sabah özetimi başlat", "intent": "morning_briefing", "reference_time": "2026-11-30T08:00:00", "slots": {"day_offset": 0}}
+{"text": "Bugünkü ajandamı baştan sona oku", "intent": "morning_briefing", "reference_time": "2026-11-30T08:00:00", "slots": {"day_offset": 0}}
+{"text": "Sabah brifingini başlat", "intent": "morning_briefing", "reference_time": "2026-11-30T08:00:00", "slots": {"day_offset": 0}}
+{"text": "Gün başlangıcı brifingini ver", "intent": "morning_briefing", "reference_time": "2026-11-30T08:00:00", "slots": {"day_offset": 0}}
+{"text": "Bugün beni neler bekliyor özetle", "intent": "morning_briefing", "reference_time": "2026-11-30T08:00:00", "slots": {"day_offset": 0}}
+{"text": "Bugünkü programımın özetini dinlemek istiyorum", "intent": "morning_briefing", "reference_time": "2026-11-30T08:00:00", "slots": {"day_offset": 0}}
+{"text": "Günaydın programımı söyle", "intent": "morning_briefing", "reference_time": "2026-11-30T08:00:00", "slots": {"day_offset": 0}}
+{"text": "Bugünkü tüm planımı seslendir", "intent": "morning_briefing", "reference_time": "2026-11-30T08:00:00", "slots": {"day_offset": 0}}
+{"text": "Sabah özetini şimdi oku", "intent": "morning_briefing", "reference_time": "2026-11-30T08:00:00", "slots": {"day_offset": 0}}
+{"text": "Günün program özetini paylaş", "intent": "morning_briefing", "reference_time": "2026-11-30T08:00:00", "slots": {"day_offset": 0}}
+{"text": "Sabah takvim brifingini alabilir miyim", "intent": "morning_briefing", "reference_time": "2026-11-30T08:00:00", "slots": {"day_offset": 0}}
+{"text": "Bugün için sabah brifingi yap", "intent": "morning_briefing", "reference_time": "2026-11-30T08:00:00", "slots": {"day_offset": 0}}
+{"text": "Gün başlangıcında bugünkü programımı özetle", "intent": "morning_briefing", "reference_time": "2026-11-30T08:00:00", "slots": {"day_offset": 0}}
+{"text": "Bugünkü akışımı sesli söyle", "intent": "morning_briefing", "reference_time": "2026-11-30T08:00:00", "slots": {"day_offset": 0}}
+{"text": "Sabah programı özetini oku lütfen", "intent": "morning_briefing", "reference_time": "2026-11-30T08:00:00", "slots": {"day_offset": 0}}
+{"text": "Güne başlarken bugünkü işlerimi özetle", "intent": "morning_briefing", "reference_time": "2026-11-30T08:00:00", "slots": {"day_offset": 0}}
+{"text": "Bugünkü günlük brifingi ver", "intent": "morning_briefing", "reference_time": "2026-11-30T08:00:00", "slots": {"day_offset": 0}}
+{"text": "Programımı özetle", "intent": "morning_briefing", "reference_time": "2026-11-30T08:00:00", "slots": {"day_offset": 0}}
+{"text": "Bugünkü takvim özetimi oku", "intent": "morning_briefing", "reference_time": "2026-11-30T08:00:00", "slots": {"day_offset": 0}}
+{"text": "Sabah brifingi ne durumda", "intent": "morning_briefing", "reference_time": "2026-11-30T08:00:00", "slots": {"day_offset": 0}}
+{"text": "Bugünkü etkinliklerimi sesli özetle", "intent": "morning_briefing", "reference_time": "2026-11-30T08:00:00", "slots": {"day_offset": 0}}
+{"text": "Günlük takvim özetini sesli anlat", "intent": "morning_briefing", "reference_time": "2026-11-30T08:00:00", "slots": {"day_offset": 0}}
+{"text": "Sabahki ajanda özetimi oku", "intent": "morning_briefing", "reference_time": "2026-11-30T08:00:00", "slots": {"day_offset": 0}}
+{"text": "Bugünün programını özetler misin", "intent": "morning_briefing", "reference_time": "2026-11-30T08:00:00", "slots": {"day_offset": 0}}
+{"text": "Sabah özetimi söyle", "intent": "morning_briefing", "reference_time": "2026-11-30T08:00:00", "slots": {"day_offset": 0}}
+{"text": "Bugünkü etkinliklerimi listele", "intent": "list_events", "reference_time": "2026-11-30T11:00:00", "slots": {"day_offset": 0}}
+{"text": "Yarınki etkinlikleri göster", "intent": "list_events", "reference_time": "2026-11-30T11:00:00", "slots": {"day_offset": 1}}
+{"text": "Bugün takvimde neler var", "intent": "list_events", "reference_time": "2026-11-30T11:00:00", "slots": {"day_offset": 0}}
+{"text": "Yarın hangi etkinliklerim var", "intent": "list_events", "reference_time": "2026-11-30T11:00:00", "slots": {"day_offset": 1}}
+{"text": "Takvimdeki bugünkü kayıtları listele", "intent": "list_events", "reference_time": "2026-11-30T11:00:00", "slots": {"day_offset": 0}}
+{"text": "Yarının programını listeler misin", "intent": "list_events", "reference_time": "2026-11-30T11:00:00", "slots": {"day_offset": 1}}
+{"text": "Bugün ne işlerim var göster", "intent": "list_events", "reference_time": "2026-11-30T11:00:00", "slots": {"day_offset": 0}}
+{"text": "Yarınki planımı göster", "intent": "list_events", "reference_time": "2026-11-30T11:00:00", "slots": {"day_offset": 1}}
+{"text": "Ertesi gün hangi toplantılar var", "intent": "list_events", "reference_time": "2026-11-30T11:00:00", "slots": {"day_offset": 2}}
+{"text": "Bugün için kayıtlı etkinlikleri listele", "intent": "list_events", "reference_time": "2026-11-30T11:00:00", "slots": {"day_offset": 0}}
+{"text": "Yarın takvimimde ne görünüyor", "intent": "list_events", "reference_time": "2026-11-30T11:00:00", "slots": {"day_offset": 1}}
+{"text": "Bugün kaç tane etkinliğim var", "intent": "list_events", "reference_time": "2026-11-30T11:00:00", "slots": {"day_offset": 0}}
+{"text": "Yarınki randevularımı listele", "intent": "list_events", "reference_time": "2026-11-30T11:00:00", "slots": {"day_offset": 1}}
+{"text": "Bugünkü toplantılarımı göster", "intent": "list_events", "reference_time": "2026-11-30T11:00:00", "slots": {"day_offset": 0}}
+{"text": "Yarın için planlanmış neler var", "intent": "list_events", "reference_time": "2026-11-30T11:00:00", "slots": {"day_offset": 1}}
+{"text": "Takvimimi listele bugün", "intent": "list_events", "reference_time": "2026-11-30T11:00:00", "slots": {"day_offset": 0}}
+{"text": "Yarınki ajandamı göster", "intent": "list_events", "reference_time": "2026-11-30T11:00:00", "slots": {"day_offset": 1}}
+{"text": "Bugün hangi randevularım var", "intent": "list_events", "reference_time": "2026-11-30T11:00:00", "slots": {"day_offset": 0}}
+{"text": "Öbür günkü etkinlikleri listele", "intent": "list_events", "reference_time": "2026-11-30T11:00:00", "slots": {"day_offset": 2}}
+{"text": "Bugün akşam ne planım var göster", "intent": "list_events", "reference_time": "2026-11-30T11:00:00", "slots": {"day_offset": 0}}
+{"text": "Yarınki etkinlik listesini çıkar", "intent": "list_events", "reference_time": "2026-11-30T11:00:00", "slots": {"day_offset": 1}}
+{"text": "Takvimde bugün hangi saatler dolu", "intent": "list_events", "reference_time": "2026-11-30T11:00:00", "slots": {"day_offset": 0}}
+{"text": "Yarın için takvim kayıtlarını göster", "intent": "list_events", "reference_time": "2026-11-30T11:00:00", "slots": {"day_offset": 1}}
+{"text": "Bugünkü bütün etkinlikleri dök", "intent": "list_events", "reference_time": "2026-11-30T11:00:00", "slots": {"day_offset": 0}}
+{"text": "Yarınki tüm etkinlikleri listele", "intent": "list_events", "reference_time": "2026-11-30T11:00:00", "slots": {"day_offset": 1}}
+{"text": "Bugün takvimimde ne var", "intent": "list_events", "reference_time": "2026-11-30T11:00:00", "slots": {"day_offset": 0}}
+{"text": "Yarın ne programım var listele", "intent": "list_events", "reference_time": "2026-11-30T11:00:00", "slots": {"day_offset": 1}}
+{"text": "Bugünkü görev ve etkinliklerimi göster", "intent": "list_events", "reference_time": "2026-11-30T11:00:00", "slots": {"day_offset": 0}}
+{"text": "Yarın sabahki etkinlikleri listele", "intent": "list_events", "reference_time": "2026-11-30T11:00:00", "slots": {"day_offset": 1}}
+{"text": "Bugünün etkinlik listesini göster", "intent": "list_events", "reference_time": "2026-11-30T11:00:00", "slots": {"day_offset": 0}}
+{"text": "Maçı iptal et", "intent": "delete_event", "reference_time": "2026-11-30T11:00:00", "slots": {"title": "Maç", "day_offset": 0}}
+{"text": "Yarınki proje toplantısını sil", "intent": "delete_event", "reference_time": "2026-11-30T11:00:00", "slots": {"title": "Proje Toplantısı", "day_offset": 1}}
+{"text": "Doktor randevusunu takvimden kaldır", "intent": "delete_event", "reference_time": "2026-11-30T11:00:00", "slots": {"title": "Doktor Randevusu", "day_offset": 0}}
+{"text": "Bugünkü yoga dersini iptal et", "intent": "delete_event", "reference_time": "2026-11-30T11:00:00", "slots": {"title": "Yoga Dersi", "day_offset": 0}}
+{"text": "Dişçi randevumu sil", "intent": "delete_event", "reference_time": "2026-11-30T11:00:00", "slots": {"title": "Dişçi Randevusu", "day_offset": 0}}
+{"text": "Akşamki halı saha maçını iptal et", "intent": "delete_event", "reference_time": "2026-11-30T11:00:00", "slots": {"title": "Halı Saha Maçı", "day_offset": 0}}
+{"text": "Yarınki ekip toplantısını takvimden sil", "intent": "delete_event", "reference_time": "2026-11-30T11:00:00", "slots": {"title": "Ekip Toplantısı", "day_offset": 1}}
+{"text": "Saat 18.30'daki yoga dersini kaldır", "intent": "delete_event", "reference_time": "2026-11-30T11:00:00", "slots": {"title": "Yoga Dersi", "day_offset": 0}}
+{"text": "Bugünkü müşteri sunumunu iptal et", "intent": "delete_event", "reference_time": "2026-11-30T11:00:00", "slots": {"title": "Müşteri Sunumu", "day_offset": 0}}
+{"text": "İngilizce dersini takvimden sil", "intent": "delete_event", "reference_time": "2026-11-30T11:00:00", "slots": {"title": "İngilizce Dersi", "day_offset": 0}}
+{"text": "Yarınki tiyatro oyununu iptal et", "intent": "delete_event", "reference_time": "2026-11-30T11:00:00", "slots": {"title": "Tiyatro Oyunu", "day_offset": 1}}
+{"text": "Berber randevusunu sil lütfen", "intent": "delete_event", "reference_time": "2026-11-30T11:00:00", "slots": {"title": "Berber Randevusu", "day_offset": 0}}
+{"text": "Tenis maçımı takvimden kaldır", "intent": "delete_event", "reference_time": "2026-11-30T11:00:00", "slots": {"title": "Tenis Maçı", "day_offset": 0}}
+{"text": "Yarın sabahki koşuyu iptal et", "intent": "delete_event", "reference_time": "2026-11-30T11:00:00", "slots": {"title": "Koşu", "day_offset": 1}}
+{"text": "Bugünkü bütçe toplantısını sil", "intent": "delete_event", "reference_time": "2026-11-30T11:00:00", "slots": {"title": "Bütçe Toplantısı", "day_offset": 0}}
+{"text": "Voleybol antrenmanını iptal et", "intent": "delete_event", "reference_time": "2026-11-30T11:00:00", "slots": {"title": "Voleybol Antrenmanı", "day_offset": 0}}
+{"text": "Noter randevusunu kaldır", "intent": "delete_event", "reference_time": "2026-11-30T11:00:00", "slots": {"title": "Noter Randevusu", "day_offset": 0}}
+{"text": "Yarınki teknik mülakatı sil", "intent": "delete_event", "reference_time": "2026-11-30T11:00:00", "slots": {"title": "Teknik Mülakatı", "day_offset": 1}}
+{"text": "Aile yemeğini iptal et", "intent": "delete_event", "reference_time": "2026-11-30T11:00:00", "slots": {"title": "Aile Yemeği", "day_offset": 0}}
+{"text": "Pilates dersini takvimden sil", "intent": "delete_event", "reference_time": "2026-11-30T11:00:00", "slots": {"title": "Pilates Dersi", "day_offset": 0}}
+{"text": "Yarınki ürün demosunu kaldır", "intent": "delete_event", "reference_time": "2026-11-30T11:00:00", "slots": {"title": "Ürün Demosu", "day_offset": 1}}
+{"text": "Konser etkinliğini iptal et", "intent": "delete_event", "reference_time": "2026-11-30T11:00:00", "slots": {"title": "Konser", "day_offset": 0}}
+{"text": "Bugünkü sinema planını sil", "intent": "delete_event", "reference_time": "2026-11-30T11:00:00", "slots": {"title": "Sinema Planı", "day_offset": 0}}
+{"text": "Yarınki veteriner randevusunu iptal et", "intent": "delete_event", "reference_time": "2026-11-30T11:00:00", "slots": {"title": "Veteriner Randevusu", "day_offset": 1}}
+{"text": "Gitar dersini takvimden kaldır", "intent": "delete_event", "reference_time": "2026-11-30T11:00:00", "slots": {"title": "Gitar Dersi", "day_offset": 0}}
+{"text": "Banka görüşmesini sil", "intent": "delete_event", "reference_time": "2026-11-30T11:00:00", "slots": {"title": "Banka Görüşmesi", "day_offset": 0}}
+{"text": "Yarınki mentorluk görüşmesini iptal et", "intent": "delete_event", "reference_time": "2026-11-30T11:00:00", "slots": {"title": "Mentorluk Görüşmesi", "day_offset": 1}}
+{"text": "Fizik dersini kaldır", "intent": "delete_event", "reference_time": "2026-11-30T11:00:00", "slots": {"title": "Fizik Dersi", "day_offset": 0}}
+{"text": "Kahve molasını sil", "intent": "delete_event", "reference_time": "2026-11-30T11:00:00", "slots": {"title": "Kahve Molası", "day_offset": 0}}
+{"text": "Yüzme antrenmanını iptal et", "intent": "delete_event", "reference_time": "2026-11-30T11:00:00", "slots": {"title": "Yüzme Antrenmanı", "day_offset": 0}}
+{"text": "Toplantıyı saat 16:00 olarak güncelle", "intent": "update_event", "reference_time": "2026-11-30T10:00:00", "slots": {"title": "Toplantı", "day_offset": 0}}
+{"text": "Maçı akşam 21.00'e al", "intent": "update_event", "reference_time": "2026-11-30T10:00:00", "slots": {"title": "Maç", "day_offset": 0}}
+{"text": "Yarınki proje toplantısını 15 16 arasına ertele", "intent": "update_event", "reference_time": "2026-11-30T10:00:00", "slots": {"title": "Proje Toplantısı", "day_offset": 1}}
+{"text": "Doktor randevusunun saatini 11.30 olarak değiştir", "intent": "update_event", "reference_time": "2026-11-30T08:00:00", "slots": {"title": "Doktor Randevusu", "day_offset": 0}}
+{"text": "Yoga dersini saat 19.00'a çek", "intent": "update_event", "reference_time": "2026-11-30T10:00:00", "slots": {"title": "Yoga Dersi", "day_offset": 0}}
+{"text": "Yarınki ekip toplantısını saat 14:30'a taşı", "intent": "update_event", "reference_time": "2026-11-30T10:00:00", "slots": {"title": "Ekip Toplantısı", "day_offset": 1}}
+{"text": "Müşteri sunumunu 17.00-18.00 arasına güncelle", "intent": "update_event", "reference_time": "2026-11-30T10:00:00", "slots": {"title": "Müşteri Sunumu", "day_offset": 0}}
+{"text": "Dişçi randevumu saat 16:00 olarak değiştir", "intent": "update_event", "reference_time": "2026-11-30T10:00:00", "slots": {"title": "Dişçi Randevusu", "day_offset": 0}}
+{"text": "Yarınki koşuyu sabah 09.00'a ertele", "intent": "update_event", "reference_time": "2026-11-30T10:00:00", "slots": {"title": "Koşu", "day_offset": 1}}
+{"text": "İngilizce dersinin saatini 20.00'ye al", "intent": "update_event", "reference_time": "2026-11-30T10:00:00", "slots": {"title": "İngilizce Dersi", "day_offset": 0}}
+{"text": "Berber randevusunu saat 18.00'e taşı", "intent": "update_event", "reference_time": "2026-11-30T10:00:00", "slots": {"title": "Berber Randevusu", "day_offset": 0}}
+{"text": "Yarınki teknik mülakatı 14.30-15.30 arasına güncelle", "intent": "update_event", "reference_time": "2026-11-30T10:00:00", "slots": {"title": "Teknik Mülakatı", "day_offset": 1}}
+{"text": "Pilates dersini saat 17.30 olarak değiştir", "intent": "update_event", "reference_time": "2026-11-30T10:00:00", "slots": {"title": "Pilates Dersi", "day_offset": 0}}
+{"text": "Bütçe toplantısını 15.30'a ertele", "intent": "update_event", "reference_time": "2026-11-30T10:00:00", "slots": {"title": "Bütçe Toplantısı", "day_offset": 0}}
+{"text": "Yarınki ürün demosunu saat 12.00'ye çek", "intent": "update_event", "reference_time": "2026-11-30T10:00:00", "slots": {"title": "Ürün Demosu", "day_offset": 1}}
+{"text": "Tenis maçını akşam 20.30'a al", "intent": "update_event", "reference_time": "2026-11-30T10:00:00", "slots": {"title": "Tenis Maçı", "day_offset": 0}}
+{"text": "Gitar dersinin saatini 19.00 olarak güncelle", "intent": "update_event", "reference_time": "2026-11-30T10:00:00", "slots": {"title": "Gitar Dersi", "day_offset": 0}}
+{"text": "Noter randevusunu saat 15.00'e taşı", "intent": "update_event", "reference_time": "2026-11-30T10:00:00", "slots": {"title": "Noter Randevusu", "day_offset": 0}}
+{"text": "Yarınki veteriner randevusunu 16.30'a ertele", "intent": "update_event", "reference_time": "2026-11-30T10:00:00", "slots": {"title": "Veteriner Randevusu", "day_offset": 1}}
+{"text": "Aile yemeğinin saatini 19.00 yap", "intent": "update_event", "reference_time": "2026-11-30T10:00:00", "slots": {"title": "Aile Yemeği", "day_offset": 0}}
+{"text": "Yüzme antrenmanını 20 21 arasına değiştir", "intent": "update_event", "reference_time": "2026-11-30T10:00:00", "slots": {"title": "Yüzme Antrenmanı", "day_offset": 0}}
+{"text": "Yarınki mentorluk görüşmesini saat 18.00'e al", "intent": "update_event", "reference_time": "2026-11-30T10:00:00", "slots": {"title": "Mentorluk Görüşmesi", "day_offset": 1}}
+{"text": "Voleybol antrenmanının saatini 21.30 olarak güncelle", "intent": "update_event", "reference_time": "2026-11-30T10:00:00", "slots": {"title": "Voleybol Antrenmanı", "day_offset": 0}}
+{"text": "Banka görüşmesini saat 16.00'ya ertele", "intent": "update_event", "reference_time": "2026-11-30T10:00:00", "slots": {"title": "Banka Görüşmesi", "day_offset": 0}}
+{"text": "Yarınki mimari toplantıyı 16.30-17.30 arasına al", "intent": "update_event", "reference_time": "2026-11-30T10:00:00", "slots": {"title": "Mimari Toplantı", "day_offset": 1}}
+{"text": "Fizik dersini saat 15.00'e çek", "intent": "update_event", "reference_time": "2026-11-30T10:00:00", "slots": {"title": "Fizik Dersi", "day_offset": 0}}
+{"text": "Yarınki kahvaltı toplantısını saat 09.30'a güncelle", "intent": "update_event", "reference_time": "2026-11-30T10:00:00", "slots": {"title": "Kahvaltı Toplantısı", "day_offset": 1}}
+{"text": "Sinema programını saat 21.00'e değiştir", "intent": "update_event", "reference_time": "2026-11-30T10:00:00", "slots": {"title": "Sinema Programı", "day_offset": 0}}
+{"text": "Yarınki strateji sunumunu saat 17.30'a taşı", "intent": "update_event", "reference_time": "2026-11-30T10:00:00", "slots": {"title": "Strateji Sunumu", "day_offset": 1}}
+{"text": "Halı saha maçını saat 21.00-22.00 olarak güncelle", "intent": "update_event", "reference_time": "2026-11-30T10:00:00", "slots": {"title": "Halı Saha Maçı", "day_offset": 0}}

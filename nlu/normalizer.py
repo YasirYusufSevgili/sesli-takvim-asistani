@@ -33,6 +33,136 @@ def turkish_lower(text: str) -> str:
     return text.replace("İ", "i").replace("I", "ı").lower()
 
 
+def fold_turkish_ascii(text: str) -> str:
+    """Türkçe özel karakterleri ASCII karşılıklarına dönüştürür."""
+    lowered = turkish_lower(text)
+    return lowered.translate(
+        str.maketrans(
+            {
+                "ç": "c",
+                "ğ": "g",
+                "ı": "i",
+                "ö": "o",
+                "ş": "s",
+                "ü": "u",
+            }
+        )
+    )
+
+
+_CANONICAL_KEYWORD_MAP: dict[str, str] = {
+    "yarin": "yarın",
+    "yarinki": "yarınki",
+    "yarinin": "yarının",
+    "yarina": "yarına",
+    "bugun": "bugün",
+    "bugunku": "bugünkü",
+    "bugunun": "bugünün",
+    "aksam": "akşam",
+    "aksamki": "akşamki",
+    "aksama": "akşama",
+    "oglen": "öğlen",
+    "ogle": "öğle",
+    "ogleden": "öğleden",
+    "bucuk": "buçuk",
+    "bucukta": "buçukta",
+    "bucuga": "buçuğa",
+    "ceyrek": "çeyrek",
+    "gece": "gece",
+    "once": "önce",
+    "gun": "gün",
+    "gunku": "günkü",
+    "obur": "öbür",
+    "sali": "salı",
+    "carsamba": "çarşamba",
+    "persembe": "perşembe",
+    "agustos": "ağustos",
+    "eylul": "eylül",
+    "kasim": "kasım",
+    "aralik": "aralık",
+    "subat": "şubat",
+    "hatirlat": "hatırlat",
+    "hatirlatma": "hatırlatma",
+    "hatirlatici": "hatırlatıcı",
+    "unutturma": "hatırlat",
+    "kacirmayayim": "hatırlat",
+    "guncelle": "güncelle",
+    "degistir": "değiştir",
+    "kaldir": "kaldır",
+    "goster": "göster",
+    "soyle": "söyle",
+    "ozetle": "özetle",
+    "baslangic": "başlangıç",
+    "bitis": "bitiş",
+    "musait": "müsait",
+    "bos": "boş",
+    "ilac": "ilaç",
+    "ilacim": "ilacım",
+    "ilacimi": "ilacımı",
+    "ucak": "uçak",
+    "ucagim": "uçağım",
+    "ucus": "uçuş",
+    "ucusum": "uçuşum",
+    "kuafor": "kuaför",
+    "odev": "ödev",
+    "odevim": "ödevim",
+    "alisveris": "alışveriş",
+    "dogum": "doğum",
+    "gunu": "günü",
+    "gorusme": "görüşme",
+    "gorusmesi": "görüşmesi",
+    "gorusmem": "görüşmem",
+    "gorusmesini": "görüşmesini",
+    "dugun": "düğün",
+    "nisan": "nişan",
+    "etut": "etüt",
+    "nobet": "nöbet",
+    "odeme": "ödeme",
+    "odemem": "ödemem",
+    "arac": "araç",
+    "disci": "dişçi",
+    "mac": "maç",
+    "maci": "maçı",
+    "macim": "maçım",
+    "macimi": "maçımı",
+    "macini": "maçını",
+    "toplanti": "toplantı",
+    "toplantim": "toplantım",
+    "toplantisi": "toplantısı",
+    "toplantisini": "toplantısını",
+    "toplantiyi": "toplantıyı",
+    "otobus": "otobüs",
+    "otobusum": "otobüsüm",
+    "dort": "dört",
+    "bes": "beş",
+    "alti": "altı",
+    "kirk": "kırk",
+    "yarim": "yarım",
+    "arasi": "arası",
+    "arasina": "arasına",
+    "arasinda": "arasında",
+    "cikar": "çıkar",
+}
+
+
+def canonicalize_turkish_keywords(text: str) -> str:
+    """Türkçe karaktersiz (ASCII) yazılmış yaygın takvim kelimelerini standart Türkçe biçime çevirir."""
+    cleaned = normalize_text(text)
+
+    # 'uc' kelimesi sadece saat/zaman bağlamında 'üç' olur
+    cleaned = re.sub(
+        r"\buc(?=\s*(?:saat|buçuk|bucuk|dakika|dk|ile|arası|arasi|te|'te)\b)",
+        "üç",
+        cleaned,
+    )
+
+    def _repl(match: re.Match[str]) -> str:
+        word = match.group(0)
+        return _CANONICAL_KEYWORD_MAP.get(word, word)
+
+    return re.sub(r"\b[a-zçğıöşü]+\b", _repl, cleaned)
+
+
 def turkish_upper_first(word: str) -> str:
     """Bir kelimenin ilk harfini Türkçe kurallarına göre büyütür."""
     if not word:
@@ -124,7 +254,7 @@ def replace_number_words(text: str) -> str:
         "dokuz buçukta" -> "9 buçukta"
         "bir saat önce" -> "1 saat önce"
     """
-    result = normalize_text(text)
+    result = canonicalize_turkish_keywords(text)
 
     # Özel kalıp: "saat bir" / "saat birde"
     result = re.sub(
@@ -243,6 +373,33 @@ def strip_turkish_possessive(title: str) -> str:
         "yogam": "yoga",
         "antrenmanım": "antrenman",
         "antrenmanı": "antrenman",
+        "ilacım": "ilaç",
+        "ilacı": "ilaç",
+        "ilacımı": "ilaç",
+        "uçağım": "uçak",
+        "trenim": "tren",
+        "otobüsüm": "otobüs",
+        "faturam": "fatura",
+        "faturayı": "fatura",
+        "ödemem": "ödeme",
+        "ödemeyi": "ödeme",
+        "ödevim": "ödev",
+        "ödevi": "ödev",
+        "projem": "proje",
+        "projeyi": "proje",
+        "kursum": "kurs",
+        "kursu": "kurs",
+        "etüdüm": "etüt",
+        "etüdü": "etüt",
+        "vizem": "vize",
+        "vizeyi": "vize",
+        "finalim": "final",
+        "finali": "final",
+        "nöbetim": "nöbet",
+        "nöbeti": "nöbet",
+        "alışverişim": "alışveriş",
+        "düğünüm": "düğün",
+        "nişanım": "nişan",
     }
 
     compound_last_map = {
@@ -265,6 +422,7 @@ def strip_turkish_possessive(title: str) -> str:
         "sınavını": "sınavı",
         "görüşmem": "görüşmesi",
         "görüşmemi": "görüşmesi",
+        "görüşmesi": "görüşmesi",
         "görüşmesini": "görüşmesi",
         "sunumum": "sunumu",
         "sunumumu": "sunumu",
@@ -278,6 +436,16 @@ def strip_turkish_possessive(title: str) -> str:
         "yemeğini": "yemeği",
         "yemeğinin": "yemeği",
         "buluşmam": "buluşması",
+        "ödemem": "ödemesi",
+        "ödemesini": "ödemesi",
+        "faturam": "faturası",
+        "faturasını": "faturası",
+        "uçuşum": "uçuşu",
+        "uçuşunu": "uçuşu",
+        "ilacım": "ilacı",
+        "ilacını": "ilacı",
+        "sınavını": "sınavı",
+        "kursunu": "kursu",
         "oyununu": "oyunu",
         "demosunu": "demosu",
         "koşuyu": "koşu",

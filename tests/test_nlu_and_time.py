@@ -82,6 +82,31 @@ class TestTurkishNormalizerAndTimeParser(unittest.TestCase):
         self.assertTrue(bad_range.needs_clarification)
         self.assertEqual(bad_range.clarification_reason, "invalid_time_range")
 
+    def test_diacritic_free_relative_future_and_start_end_keywords(self) -> None:
+        r_ascii = parse_time_and_slots(
+            "yarin aksam 8 9 arasi mac var 7 de hatirlat",
+            reference_now=self.ref_morning,
+        )
+        self.assertEqual(r_ascii.day_offset, 1)
+        self.assertEqual(r_ascii.start_time, "20:00")
+        self.assertEqual(r_ascii.end_time, "21:00")
+        self.assertEqual(r_ascii.reminder_time, "19:00")
+
+        r_rel = parse_time_and_slots(
+            "2 saat sonra ilacimi hatirlat",
+            reference_now=self.ref_afternoon,
+        )
+        self.assertEqual(r_rel.day_offset, 0)
+        self.assertEqual(r_rel.start_time, "16:00")
+        self.assertEqual(r_rel.reminder_time, "16:00")
+
+        r_se = parse_time_and_slots(
+            "Başlangıç 20 bitiş 21 maç",
+            reference_now=self.ref_afternoon,
+        )
+        self.assertEqual(r_se.start_time, "20:00")
+        self.assertEqual(r_se.end_time, "21:00")
+
 
 class TestModelTrainingAndPipeline(unittest.TestCase):
     def test_train_save_load_and_pipeline(self) -> None:
@@ -115,6 +140,16 @@ class TestModelTrainingAndPipeline(unittest.TestCase):
             self.assertEqual(parsed.start_time, "20:00")
             self.assertEqual(parsed.end_time, "21:00")
             self.assertEqual(parsed.reminder_time, "19:00")
+            self.assertEqual(parsed.predicted_category, "Spor")
+
+            p_pred = pipeline.parse("Başlangıç 20 bitiş 21 maç", reference_now=datetime(2026, 11, 30, 14, 0, 0))
+            self.assertEqual(p_pred.title, "Maç")
+            self.assertEqual(p_pred.predicted_category, "Spor")
+            self.assertEqual(p_pred.suggested_reminder_time, "19:00")
+
+            p_partial = pipeline.parse("Yarın doktor randevusu ekle", reference_now=datetime(2026, 11, 30, 14, 0, 0))
+            self.assertEqual(p_partial.predicted_category, "Sağlık")
+            self.assertTrue(len(p_partial.suggested_completions) > 0)
 
 
 if __name__ == "__main__":

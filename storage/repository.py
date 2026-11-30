@@ -7,10 +7,11 @@ import threading
 from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import datetime, timedelta
+from difflib import SequenceMatcher
 from pathlib import Path
 from typing import Any, Iterator, Optional
 
-from nlu.normalizer import turkish_lower
+from nlu.normalizer import fold_turkish_ascii, turkish_lower
 from storage.database import get_connection, init_db
 
 
@@ -226,18 +227,27 @@ class EventRepository:
         if not query or not query.strip():
             return events
 
-        q_norm = turkish_lower(query.strip())
+        q_norm = fold_turkish_ascii(query.strip())
         q_tokens = [t for t in q_norm.split() if len(t) >= 2]
         matched: list[CalendarEvent] = []
         for ev in events:
-            title_norm = turkish_lower(ev.title)
+            title_norm = fold_turkish_ascii(ev.title)
             if q_norm in title_norm or title_norm in q_norm:
                 matched.append(ev)
                 continue
+            title_words = title_norm.split()
             if q_tokens and all(
-                any(tok[:4] in w or w[:4] in tok for w in title_norm.split())
+                any(
+                    tok[:4] in w
+                    or w[:4] in tok
+                    or SequenceMatcher(None, tok, w).ratio() >= 0.72
+                    for w in title_words
+                )
                 for tok in q_tokens
             ):
+                matched.append(ev)
+                continue
+            if SequenceMatcher(None, q_norm, title_norm).ratio() >= 0.72:
                 matched.append(ev)
         return matched
 

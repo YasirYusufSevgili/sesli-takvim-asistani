@@ -162,7 +162,7 @@ class CalendarAssistant:
 
         if pending_type == "am_pm_ambiguity":
             parsed: ParsedCommand = pending["parsed"]
-            if "sabah" in low or "öğleden önce" in low or "am" in low:
+            if re.search(r"\b(?:sabah\w*|öğleden\s+önce|am)\b", low):
                 # 12:00..23:59 aralığındaysa sabah 00..11'e çek
                 if parsed.start_time and int(parsed.start_time[:2]) >= 12:
                     parsed.start_time = _shift_hhmm(parsed.start_time, -12)
@@ -174,7 +174,7 @@ class CalendarAssistant:
                 self._pending = None
                 return self._execute_add(parsed, now)
 
-            if "akşam" in low or "öğleden sonra" in low or "gece" in low or "pm" in low:
+            if re.search(r"\b(?:akşam\w*|öğleden\s+sonra|gece\w*|pm)\b", low):
                 if parsed.start_time and int(parsed.start_time[:2]) < 12:
                     parsed.start_time = _shift_hhmm(parsed.start_time, 12)
                 if parsed.end_time and int(parsed.end_time[:2]) < 12:

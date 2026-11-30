@@ -4,16 +4,14 @@ from __future__ import annotations
 
 import json
 import tempfile
-import threading
 import unittest
-import urllib.request
 from datetime import datetime
 from pathlib import Path
 
 from app.assistant import CalendarAssistant
 from app.cli import AppContext
 from app.config import AppConfig
-from app.web import build_web_server
+from app.web import handle_web_get, handle_web_post
 from nlu.pipeline import NLUPipeline
 from nlu.train import train_and_evaluate
 from scheduler.clock import SwitchableClock
@@ -137,41 +135,35 @@ class TestBriefingAssistantAndWeb(unittest.TestCase):
         ctx = AppContext(cfg)
         ctx.clock.enable_simulation(datetime(2026, 11, 30, 14, 0, 0))
         ctx.repository.record_briefing("2026-11-30", "2026-11-30T08:00:00", "Okundu")
-        server = build_web_server(ctx, host="127.0.0.1", port=0)
-        port = server.server_address[1]
-        thread = threading.Thread(target=server.serve_forever, daemon=True)
-        thread.start()
 
-        try:
-            base = f"http://127.0.0.1:{port}"
-            with urllib.request.urlopen(f"{base}/") as resp:
-                self.assertEqual(resp.status, 200)
-                self.assertIn("Türkçe Akıllı Takvim", resp.read().decode("utf-8"))
+        status_html, ctype_html, body_html = handle_web_get(ctx, "/")
+        self.assertEqual(status_html, 200)
+        self.assertIn("text/html", ctype_html)
+        self.assertIn("Türkçe Akıllı Takvim", body_html.decode("utf-8"))
 
-            req = urllib.request.Request(
-                f"{base}/api/command",
-                data=json.dumps({"text": "Takvim saat 8 9 arası maçım var 7 de bana hatırlat"}).encode("utf-8"),
-                headers={"Content-Type": "application/json"},
-                method="POST",
-            )
-            with urllib.request.urlopen(req) as resp:
-                payload = json.loads(resp.read().decode("utf-8"))
-                self.assertTrue(payload["success"])
-                self.assertEqual(payload["event"]["reminder_time"], "19:00")
+        status_cmd, payload = handle_web_post(
+            ctx,
+            "/api/command",
+            {"text": "Takvim saat 8 9 arası maçım var 7 de bana hatırlat"},
+        )
+        self.assertEqual(status_cmd, 200)
+        self.assertTrue(payload["success"])
+        self.assertEqual(payload["event"]["reminder_time"], "19:00")
 
-            sim_req = urllib.request.Request(
-                f"{base}/api/clock/simulate",
-                data=json.dumps({"datetime": "2026-11-30T19:00"}).encode("utf-8"),
-                headers={"Content-Type": "application/json"},
-                method="POST",
-            )
-            with urllib.request.urlopen(sim_req) as resp:
-                sim_payload = json.loads(resp.read().decode("utf-8"))
-                self.assertEqual(len(sim_payload["notifications"]), 1)
-                self.assertIn("20.00'de", sim_payload["notifications"][0]["message"])
-        finally:
-            server.shutdown()
-            server.server_close()
+        status_sim, sim_payload = handle_web_post(
+            ctx,
+            "/api/clock/simulate",
+            {"datetime": "2026-11-30T19:00"},
+        )
+        self.assertEqual(status_sim, 200)
+        self.assertEqual(len(sim_payload["notifications"]), 1)
+        self.assertIn("20.00'de", sim_payload["notifications"][0]["message"])
+
+        status_state, _, state_bytes = handle_web_get(ctx, "/api/state")
+        self.assertEqual(status_state, 200)
+        state = json.loads(state_bytes.decode("utf-8"))
+        self.assertEqual(len(state["today_events"]), 1)
+        self.assertTrue(state["today_events"][0]["reminded"])
 
 
 if __name__ == "__main__":

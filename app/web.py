@@ -416,6 +416,75 @@ def _build_state_payload(ctx: AppContext) -> dict[str, Any]:
     }
 
 
+def handle_web_get(ctx: AppContext, path: str) -> tuple[int, str, bytes]:
+    """GET isteklerini işler; (status, content_type, body_bytes) döndürür."""
+    if path == "/":
+        return HTTPStatus.OK, "text/html; charset=utf-8", HTML_PAGE.encode("utf-8")
+    if path == "/api/state":
+        body = json.dumps(_build_state_payload(ctx), ensure_ascii=False).encode("utf-8")
+        return HTTPStatus.OK, "application/json; charset=utf-8", body
+    err = json.dumps({"error": "Bulunamadı"}, ensure_ascii=False).encode("utf-8")
+    return HTTPStatus.NOT_FOUND, "application/json; charset=utf-8", err
+
+
+def handle_web_post(ctx: AppContext, path: str, body: dict[str, Any]) -> tuple[int, dict[str, Any]]:
+    """POST JSON API isteklerini işler; (status, response_dict) döndürür."""
+    if path == "/api/command":
+        text = str(body.get("text", "")).strip()
+        resp = ctx.assistant.handle_text(text, speak=bool(body.get("speak", False)))
+        return HTTPStatus.OK, resp.to_dict()
+
+    if path == "/api/briefing":
+        resp = ctx.assistant.handle_text("Bugünkü programımı söyle", speak=bool(body.get("speak", False)))
+        return HTTPStatus.OK, resp.to_dict()
+
+    if path == "/api/settings":
+        for k in ("morning_briefing_time", "default_reminder_minutes", "auto_briefing_on_startup"):
+            if k in body:
+                ctx.repository.set_setting(k, str(body[k]), now=ctx.clock.now())
+        return HTTPStatus.OK, {"ok": True, "settings": ctx.repository.get_all_settings()}
+
+    if path == "/api/clock/simulate":
+        dt_raw = str(body.get("datetime", "")).strip()
+        try:
+            dt = datetime.fromisoformat(dt_raw)
+        except ValueError:
+            return HTTPStatus.BAD_REQUEST, {"error": "Geçersiz tarih biçimi"}
+        ctx.clock.enable_simulation(dt)
+        notifs = [n.to_dict() for n in ctx.scheduler.tick()]
+        return HTTPStatus.OK, {"ok": True, "now": ctx.clock.now().isoformat(), "notifications": notifs}
+
+    if path == "/api/clock/advance":
+        mins = int(body.get("minutes", 15))
+        ctx.clock.advance(minutes=mins)
+        notifs = [n.to_dict() for n in ctx.scheduler.tick()]
+        return HTTPStatus.OK, {"ok": True, "now": ctx.clock.now().isoformat(), "notifications": notifs}
+
+    if path == "/api/clock/realtime":
+        ctx.clock.disable_simulation()
+        return HTTPStatus.OK, {"ok": True, "now": ctx.clock.now().isoformat()}
+
+    if path == "/api/scheduler/tick":
+        notifs = [n.to_dict() for n in ctx.scheduler.tick()]
+        return HTTPStatus.OK, {"ok": True, "notifications": notifs}
+
+    m_del = re.match(r"^/api/events/(\d+)/delete$", path)
+    if m_del:
+        ok = ctx.repository.delete_event(int(m_del.group(1)), now=ctx.clock.now())
+        return HTTPStatus.OK, {"ok": ok}
+
+    m_upd = re.match(r"^/api/events/(\d+)/update$", path)
+    if m_upd:
+        ev_id = int(m_upd.group(1))
+        allowed = {k: v for k, v in body.items() if k in {"title", "start_time", "end_time", "event_date", "reminder_time"}}
+        updated = ctx.repository.update_event(ev_id, now=ctx.clock.now(), **allowed)
+        if updated is None:
+            return HTTPStatus.NOT_FOUND, {"error": "Etkinlik bulunamadı"}
+        return HTTPStatus.OK, {"ok": True, "event": updated.to_dict()}
+
+    return HTTPStatus.NOT_FOUND, {"error": "Bulunamadı"}
+
+
 def build_web_server(
     ctx: AppContext,
     host: str = "127.0.0.1",
@@ -427,13 +496,16 @@ def build_web_server(
         def log_message(self, format: str, *args: Any) -> None:
             return
 
-        def _send_json(self, status: int, payload: dict[str, Any]) -> None:
-            body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+        def _send_bytes(self, status: int, content_type: str, body: bytes) -> None:
             self.send_response(status)
-            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Content-Type", content_type)
             self.send_header("Content-Length", str(len(body)))
             self.end_headers()
             self.wfile.write(body)
+
+        def _send_json(self, status: int, payload: dict[str, Any]) -> None:
+            body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+            self._send_bytes(status, "application/json; charset=utf-8", body)
 
         def _read_json(self) -> dict[str, Any]:
             length = int(self.headers.get("Content-Length", "0"))
@@ -444,20 +516,8 @@ def build_web_server(
 
         def do_GET(self) -> None:
             path = urlparse(self.path).path
-            if path == "/":
-                body = HTML_PAGE.encode("utf-8")
-                self.send_response(HTTPStatus.OK)
-                self.send_header("Content-Type", "text/html; charset=utf-8")
-                self.send_header("Content-Length", str(len(body)))
-                self.end_headers()
-                self.wfile.write(body)
-                return
-
-            if path == "/api/state":
-                self._send_json(HTTPStatus.OK, _build_state_payload(ctx))
-                return
-
-            self._send_json(HTTPStatus.NOT_FOUND, {"error": "Bulunamadı"})
+            status, content_type, body = handle_web_get(ctx, path)
+            self._send_bytes(status, content_type, body)
 
         def do_POST(self) -> None:
             path = urlparse(self.path).path
@@ -466,72 +526,8 @@ def build_web_server(
             except json.JSONDecodeError:
                 self._send_json(HTTPStatus.BAD_REQUEST, {"error": "Geçersiz JSON"})
                 return
-
-            if path == "/api/command":
-                text = str(body.get("text", "")).strip()
-                resp = ctx.assistant.handle_text(text, speak=bool(body.get("speak", False)))
-                self._send_json(HTTPStatus.OK, resp.to_dict())
-                return
-
-            if path == "/api/briefing":
-                resp = ctx.assistant.handle_text("Bugünkü programımı söyle", speak=bool(body.get("speak", False)))
-                self._send_json(HTTPStatus.OK, resp.to_dict())
-                return
-
-            if path == "/api/settings":
-                for k in ("morning_briefing_time", "default_reminder_minutes", "auto_briefing_on_startup"):
-                    if k in body:
-                        ctx.repository.set_setting(k, str(body[k]), now=ctx.clock.now())
-                self._send_json(HTTPStatus.OK, {"ok": True, "settings": ctx.repository.get_all_settings()})
-                return
-
-            if path == "/api/clock/simulate":
-                dt_raw = str(body.get("datetime", "")).strip()
-                try:
-                    dt = datetime.fromisoformat(dt_raw)
-                except ValueError:
-                    self._send_json(HTTPStatus.BAD_REQUEST, {"error": "Geçersiz tarih biçimi"})
-                    return
-                ctx.clock.enable_simulation(dt)
-                notifs = [n.to_dict() for n in ctx.scheduler.tick()]
-                self._send_json(HTTPStatus.OK, {"ok": True, "now": ctx.clock.now().isoformat(), "notifications": notifs})
-                return
-
-            if path == "/api/clock/advance":
-                mins = int(body.get("minutes", 15))
-                ctx.clock.advance(minutes=mins)
-                notifs = [n.to_dict() for n in ctx.scheduler.tick()]
-                self._send_json(HTTPStatus.OK, {"ok": True, "now": ctx.clock.now().isoformat(), "notifications": notifs})
-                return
-
-            if path == "/api/clock/realtime":
-                ctx.clock.disable_simulation()
-                self._send_json(HTTPStatus.OK, {"ok": True, "now": ctx.clock.now().isoformat()})
-                return
-
-            if path == "/api/scheduler/tick":
-                notifs = [n.to_dict() for n in ctx.scheduler.tick()]
-                self._send_json(HTTPStatus.OK, {"ok": True, "notifications": notifs})
-                return
-
-            m_del = re.match(r"^/api/events/(\d+)/delete$", path)
-            if m_del:
-                ok = ctx.repository.delete_event(int(m_del.group(1)), now=ctx.clock.now())
-                self._send_json(HTTPStatus.OK, {"ok": ok})
-                return
-
-            m_upd = re.match(r"^/api/events/(\d+)/update$", path)
-            if m_upd:
-                ev_id = int(m_upd.group(1))
-                allowed = {k: v for k, v in body.items() if k in {"title", "start_time", "end_time", "event_date", "reminder_time"}}
-                updated = ctx.repository.update_event(ev_id, now=ctx.clock.now(), **allowed)
-                if updated is None:
-                    self._send_json(HTTPStatus.NOT_FOUND, {"error": "Etkinlik bulunamadı"})
-                else:
-                    self._send_json(HTTPStatus.OK, {"ok": True, "event": updated.to_dict()})
-                return
-
-            self._send_json(HTTPStatus.NOT_FOUND, {"error": "Bulunamadı"})
+            status, payload = handle_web_post(ctx, path, body)
+            self._send_json(status, payload)
 
     return ThreadingHTTPServer((host, port), CalendarHandler)
 

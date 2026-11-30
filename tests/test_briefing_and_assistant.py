@@ -1,0 +1,178 @@
+"""Sabah brifingi, uçtan uca asistan akışları ve Web API testleri."""
+
+from __future__ import annotations
+
+import json
+import tempfile
+import threading
+import unittest
+import urllib.request
+from datetime import datetime
+from pathlib import Path
+
+from app.assistant import CalendarAssistant
+from app.cli import AppContext
+from app.config import AppConfig
+from app.web import build_web_server
+from nlu.pipeline import NLUPipeline
+from nlu.train import train_and_evaluate
+from scheduler.clock import SwitchableClock
+from scheduler.service import CalendarScheduler, build_briefing_text
+from storage.repository import EventRepository
+from tts.speaker import ConsoleTTS
+
+
+class TestBriefingAssistantAndWeb(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls._model_dir = tempfile.TemporaryDirectory()
+        cls.model_path = Path(cls._model_dir.name) / "intent_model.json"
+        train_and_evaluate(
+            dataset_path="dataset/calendar_commands.jsonl",
+            model_output=cls.model_path,
+            metrics_output=Path(cls._model_dir.name) / "metrics.json",
+            verbose=False,
+        )
+
+    @classmethod
+    def tearDownClass(cls) -> None:
+        cls._model_dir.cleanup()
+
+    def setUp(self) -> None:
+        self._tmp = tempfile.TemporaryDirectory()
+        self.db_path = Path(self._tmp.name) / "assistant.db"
+        self.repo = EventRepository(db_path=self.db_path)
+        self.tts = ConsoleTTS(echo=False)
+        self.clock = SwitchableClock(tz_name="Europe/Istanbul")
+        self.clock.enable_simulation(datetime(2026, 11, 30, 7, 55, 0))
+        self.nlu = NLUPipeline(model_path=self.model_path, auto_train_if_missing=False)
+        self.scheduler = CalendarScheduler(repository=self.repo, speak_fn=self.tts.speak, clock=self.clock)
+        self.assistant = CalendarAssistant(
+            repository=self.repo,
+            nlu=self.nlu,
+            clock=self.clock,
+            scheduler=self.scheduler,
+            tts=self.tts,
+        )
+
+    def tearDown(self) -> None:
+        self.scheduler.stop()
+        self._tmp.cleanup()
+
+    def test_morning_briefing_chronological_and_empty_day(self) -> None:
+        # Boş gün mesajı
+        empty_msg = build_briefing_text([], datetime(2026, 11, 30).date(), datetime(2026, 11, 30).date())
+        self.assertIn("kayıtlı bir etkinlik bulunmuyor", empty_msg)
+
+        # Etkinlikler ekle (ters sırada eklenip kronolojik okunduğunu doğrula)
+        self.repo.add_event("Maç", "2026-11-30", "20:00", "21:00")
+        self.repo.add_event("Doktor Randevusu", "2026-11-30", "09:30")
+
+        # 07:55'te brifing tetiklenmemeli
+        self.assertEqual(len(self.scheduler.tick()), 0)
+
+        # 08:00'da sabah brifingi kronolojik sırada seslendirilmeli
+        self.clock.enable_simulation(datetime(2026, 11, 30, 8, 0, 0))
+        notifs = self.scheduler.tick()
+        self.assertEqual(len(notifs), 1)
+        self.assertEqual(notifs[0].kind, "briefing")
+        msg = notifs[0].message
+        self.assertIn("2 etkinlik var", msg)
+        self.assertLess(msg.index("Doktor Randevusu"), msg.index("Maç"))
+
+        # Aynı gün ikinci tick'te tekrar okunmamalı
+        self.clock.advance(minutes=10)
+        self.assertEqual(len(self.scheduler.tick()), 0)
+
+    def test_end_to_end_assistant_flows(self) -> None:
+        self.clock.enable_simulation(datetime(2026, 11, 30, 14, 0, 0))
+
+        # 1. Sesli komutla hatırlatmalı etkinlik ekleme
+        r1 = self.assistant.handle_text("Takvim saat 8 9 arası maçım var 7 de bana hatırlat")
+        self.assertTrue(r1.success)
+        assert r1.event is not None
+        self.assertEqual(r1.event.start_time, "20:00")
+        self.assertEqual(r1.event.end_time, "21:00")
+        self.assertEqual(r1.event.reminder_time, "19:00")
+
+        # 2. Çakışma uyarısı
+        r_conf = self.assistant.handle_text("Bugün akşam 20.30'da telefon görüşmesi ekle")
+        self.assertTrue(r_conf.success)
+        self.assertEqual(len(r_conf.conflicts), 1)
+        self.assertIn("çakışma", r_conf.reply_text.lower())
+
+        # 3. Belirsizlik durumunda kullanıcıya sorma ve teyit alma
+        r_ambig = self.assistant.handle_text("Yarın saat 8'de doktor randevusu ekle")
+        self.assertTrue(r_ambig.needs_clarification)
+        r_clar = self.assistant.handle_text("akşam")
+        self.assertTrue(r_clar.success)
+        assert r_clar.event is not None
+        self.assertEqual(r_clar.event.start_time, "20:00")
+
+        # 4. Program özeti ve listeleme
+        r_brief = self.assistant.handle_text("Bugünkü programımı söyle")
+        self.assertEqual(r_brief.intent, "morning_briefing")
+        self.assertIn("Maç", r_brief.reply_text)
+
+        r_list = self.assistant.handle_text("Yarınki etkinlikleri göster")
+        self.assertEqual(r_list.intent, "list_events")
+        self.assertIn("Doktor Randevusu", r_list.reply_text)
+
+        # 5. Güncelleme ve silme
+        r_upd = self.assistant.handle_text("Maçı akşam 21.30'a al")
+        self.assertTrue(r_upd.success)
+        assert r_upd.event is not None
+        self.assertEqual(r_upd.event.start_time, "21:30")
+
+        r_del = self.assistant.handle_text("Telefon görüşmesi etkinliğini sil")
+        self.assertTrue(r_del.success)
+
+    def test_web_ui_http_endpoints(self) -> None:
+        cfg = AppConfig(
+            db_path=str(Path(self._tmp.name) / "web.db"),
+            model_path=str(self.model_path),
+            tts_provider="console",
+            stt_provider="text",
+        )
+        ctx = AppContext(cfg)
+        ctx.clock.enable_simulation(datetime(2026, 11, 30, 14, 0, 0))
+        ctx.repository.record_briefing("2026-11-30", "2026-11-30T08:00:00", "Okundu")
+        server = build_web_server(ctx, host="127.0.0.1", port=0)
+        port = server.server_address[1]
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+
+        try:
+            base = f"http://127.0.0.1:{port}"
+            with urllib.request.urlopen(f"{base}/") as resp:
+                self.assertEqual(resp.status, 200)
+                self.assertIn("Türkçe Akıllı Takvim", resp.read().decode("utf-8"))
+
+            req = urllib.request.Request(
+                f"{base}/api/command",
+                data=json.dumps({"text": "Takvim saat 8 9 arası maçım var 7 de bana hatırlat"}).encode("utf-8"),
+                headers={"Content-Type": "application/json"},
+                method="POST",
+            )
+            with urllib.request.urlopen(req) as resp:
+                payload = json.loads(resp.read().decode("utf-8"))
+                self.assertTrue(payload["success"])
+                self.assertEqual(payload["event"]["reminder_time"], "19:00")
+
+            sim_req = urllib.request.Request(
+                f"{base}/api/clock/simulate",
+                data=json.dumps({"datetime": "2026-11-30T19:00"}).encode("utf-8"),
+                headers={"Content-Type": "application/json"},
+                method="POST",
+            )
+            with urllib.request.urlopen(sim_req) as resp:
+                sim_payload = json.loads(resp.read().decode("utf-8"))
+                self.assertEqual(len(sim_payload["notifications"]), 1)
+                self.assertIn("20.00'de", sim_payload["notifications"][0]["message"])
+        finally:
+            server.shutdown()
+            server.server_close()
+
+
+if __name__ == "__main__":
+    unittest.main()

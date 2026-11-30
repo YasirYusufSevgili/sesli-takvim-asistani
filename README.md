@@ -180,7 +180,12 @@ bash scripts/install_macos_app.sh
 
 Bu kurulum:
 - `~/Applications/Sesli Takvim.app` uygulamasını oluşturur (Dock'a sürükleyebilirsiniz),
-- `~/Library/LaunchAgents/com.seslitakvim.asistan.plist` servisini başlatarak tarayıcı kapalıyken bile hatırlatma saatlerinde macOS `say` sesi ve Bildirim Merkezi uyarısı verir.
+- `~/Library/LaunchAgents/com.seslitakvim.asistan.plist` servisini başlatarak tarayıcı kapalıyken bile hatırlatma saatlerinde macOS `say` sesi ve Bildirim Merkezi uyarısı verir,
+- Terminalde tek kelimelik `takvim` kısayolunu ekler:
+  - `takvim durdur` — arka plan servisini durdurur
+  - `takvim baslat` — arka plan servisini başlatır
+  - `takvim durum` — servisin çalışıp çalışmadığını gösterir
+  - `takvim ac` — `Sesli Takvim.app` penceresini açar
 
 Servisi durdurmak ve uygulamayı kaldırmak için:
 

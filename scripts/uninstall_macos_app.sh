@@ -11,5 +11,8 @@ launchctl unload "$PLIST_PATH" >/dev/null 2>&1 || true
 
 rm -f "$PLIST_PATH"
 rm -rf "$APP_DIR"
+if [[ -L "/opt/homebrew/bin/takvim" ]]; then
+  rm -f "/opt/homebrew/bin/takvim"
+fi
 
 echo "Sesli Takvim arka plan servisi durduruldu ve uygulama kaldırıldı."

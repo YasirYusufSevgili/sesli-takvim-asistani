@@ -141,10 +141,16 @@ open "\$URL"
 EOF
 
 chmod +x "$APP_DIR/Contents/MacOS/launch"
+chmod +x "$REPO_DIR/scripts/takvim.sh"
+
+if [[ -w "/opt/homebrew/bin" ]]; then
+  ln -sf "$REPO_DIR/scripts/takvim.sh" "/opt/homebrew/bin/takvim"
+fi
 
 echo "Kurulum tamamlandı!"
 echo "  Uygulama     : $APP_DIR"
 echo "  Servis Plist : $PLIST_PATH"
+echo "  Kısayol      : takvim baslat | durdur | durum | ac"
 echo "  Adres        : $APP_URL"
 echo "  Loglar       : $OUT_LOG"
 echo "  Kaldırmak    : bash \"$REPO_DIR/scripts/uninstall_macos_app.sh\""

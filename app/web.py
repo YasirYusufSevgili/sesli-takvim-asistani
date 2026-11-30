@@ -13,11 +13,49 @@ from urllib.parse import urlparse
 from app.cli import AppContext
 from app.config import AppConfig
 
+ICON_SVG = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1e3a8a"/>
+      <stop offset="100%" stop-color="#0b1020"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="28" fill="url(#bg)"/>
+  <rect x="24" y="28" width="80" height="74" rx="14" fill="#141b33" stroke="#4f8cff" stroke-width="4"/>
+  <rect x="24" y="28" width="80" height="22" rx="10" fill="#4f8cff"/>
+  <circle cx="44" cy="24" r="5" fill="#edf2ff"/>
+  <circle cx="84" cy="24" r="5" fill="#edf2ff"/>
+  <rect x="57" y="58" width="14" height="24" rx="7" fill="#22c55e"/>
+  <path d="M47 72a17 17 0 0 0 34 0" fill="none" stroke="#edf2ff" stroke-width="4" stroke-linecap="round"/>
+  <line x1="64" y1="89" x2="64" y2="96" stroke="#edf2ff" stroke-width="4" stroke-linecap="round"/>
+</svg>
+"""
+
+PWA_MANIFEST = {
+    "name": "Sesli Takvim Asistanı",
+    "short_name": "Sesli Takvim",
+    "start_url": "/",
+    "display": "standalone",
+    "background_color": "#0b1020",
+    "theme_color": "#0b1020",
+    "icons": [
+        {
+            "src": "/icon.svg",
+            "sizes": "any",
+            "type": "image/svg+xml",
+            "purpose": "any",
+        }
+    ],
+}
+
 HTML_PAGE = """<!DOCTYPE html>
 <html lang="tr">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b1020" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
   <title>Türkçe Akıllı Takvim ve Sesli Asistan</title>
   <style>
     :root {
@@ -420,6 +458,11 @@ def handle_web_get(ctx: AppContext, path: str) -> tuple[int, str, bytes]:
     """GET isteklerini işler; (status, content_type, body_bytes) döndürür."""
     if path == "/":
         return HTTPStatus.OK, "text/html; charset=utf-8", HTML_PAGE.encode("utf-8")
+    if path == "/manifest.json":
+        body = json.dumps(PWA_MANIFEST, ensure_ascii=False).encode("utf-8")
+        return HTTPStatus.OK, "application/manifest+json; charset=utf-8", body
+    if path == "/icon.svg":
+        return HTTPStatus.OK, "image/svg+xml; charset=utf-8", ICON_SVG.encode("utf-8")
     if path == "/api/state":
         body = json.dumps(_build_state_payload(ctx), ensure_ascii=False).encode("utf-8")
         return HTTPStatus.OK, "application/json; charset=utf-8", body

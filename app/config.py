@@ -51,10 +51,13 @@ class AppConfig:
     tts_voice: str = "Yelda"
     web_host: str = "127.0.0.1"
     web_port: int = 8080
+    desktop_notifications: bool = True
 
     @classmethod
     def from_env(cls, env_path: str | Path = ".env") -> "AppConfig":
         load_dotenv_file(env_path)
+        tts_provider = os.getenv("TTS_PROVIDER", "auto")
+        default_notif = "false" if tts_provider.strip().lower() == "console" else "true"
         return cls(
             timezone=os.getenv("APP_TIMEZONE", "Europe/Istanbul"),
             db_path=os.getenv("DB_PATH", "data/calendar.db"),
@@ -67,10 +70,11 @@ class AppConfig:
             stt_provider=os.getenv("STT_PROVIDER", "auto"),
             vosk_model_path=os.getenv("VOSK_MODEL_PATH", ""),
             whisper_model_size=os.getenv("WHISPER_MODEL_SIZE", "small"),
-            tts_provider=os.getenv("TTS_PROVIDER", "auto"),
+            tts_provider=tts_provider,
             tts_voice=os.getenv("TTS_VOICE", "Yelda"),
             web_host=os.getenv("WEB_HOST", "127.0.0.1"),
             web_port=int(os.getenv("WEB_PORT", "8080")),
+            desktop_notifications=os.getenv("DESKTOP_NOTIFICATIONS", default_notif).lower() == "true",
         )
 
     def initial_db_settings(self) -> dict[str, str]:

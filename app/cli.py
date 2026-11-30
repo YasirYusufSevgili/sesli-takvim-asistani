@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+import shutil
 import signal
+import subprocess
+import sys
 import time
 from datetime import datetime, timedelta
 from typing import Optional
@@ -15,6 +18,18 @@ from scheduler.service import CalendarScheduler, Notification
 from storage.repository import EventRepository
 from stt.recognizer import create_stt_provider
 from tts.speaker import create_tts_provider
+
+
+def _send_macos_notification(title: str, subtitle: str, message: str) -> None:
+    """macOS Bildirim Merkezi üzerinden masaüstü bildirimi gösterir."""
+    if sys.platform != "darwin" or shutil.which("osascript") is None:
+        return
+    esc = lambda s: s.replace("\\", "\\\\").replace('"', '\\"')
+    script = f'display notification "{esc(message)}" with title "{esc(title)}" subtitle "{esc(subtitle)}"'
+    try:
+        subprocess.run(["osascript", "-e", script], check=False, capture_output=True, timeout=3)
+    except Exception:
+        pass
 
 
 class AppContext:
@@ -57,10 +72,12 @@ class AppContext:
             tts=self.tts,
         )
 
-    @staticmethod
-    def _on_notification(notification: Notification) -> None:
+    def _on_notification(self, notification: Notification) -> None:
         tag = "HATIRLATMA" if notification.kind == "reminder" else "SABAH BRİFİNGİ"
         print(f"\n[{tag} | {notification.triggered_at}] {notification.message}")
+        if self.config.desktop_notifications and self.config.tts_provider != "console":
+            subtitle = "Takvim Hatırlatması" if notification.kind == "reminder" else "Sabah Brifingi"
+            _send_macos_notification("Sesli Takvim", subtitle, notification.message)
 
 
 def _print_help() -> None:

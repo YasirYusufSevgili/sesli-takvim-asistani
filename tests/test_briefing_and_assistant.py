@@ -165,6 +165,18 @@ class TestBriefingAssistantAndWeb(unittest.TestCase):
         self.assertEqual(len(state["today_events"]), 1)
         self.assertTrue(state["today_events"][0]["reminded"])
 
+        status_manifest, ctype_manifest, manifest_bytes = handle_web_get(ctx, "/manifest.json")
+        self.assertEqual(status_manifest, 200)
+        self.assertIn("manifest+json", ctype_manifest)
+        manifest = json.loads(manifest_bytes.decode("utf-8"))
+        self.assertEqual(manifest["display"], "standalone")
+        self.assertIn("Sesli Takvim", manifest["name"])
+
+        status_icon, ctype_icon, icon_bytes = handle_web_get(ctx, "/icon.svg")
+        self.assertEqual(status_icon, 200)
+        self.assertIn("image/svg+xml", ctype_icon)
+        self.assertIn("<svg", icon_bytes.decode("utf-8"))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -170,6 +170,24 @@ python3 main.py once "Takvim saat 8 9 arası maçım var 7 de bana hatırlat"
 python3 main.py briefing
 ```
 
+### 5. macOS Masaüstü Uygulaması ve Arka Plan Servisi (`Sesli Takvim.app`)
+
+Uygulamayı Mac'inizde bilgisayar açılışında otomatik başlayan hafif bir arka plan servisi (`launchd`) ve çift tıklanabilir `Sesli Takvim.app` masaüstü uygulaması olarak kurmak için:
+
+```bash
+bash scripts/install_macos_app.sh
+```
+
+Bu kurulum:
+- `~/Applications/Sesli Takvim.app` uygulamasını oluşturur (Dock'a sürükleyebilirsiniz),
+- `~/Library/LaunchAgents/com.seslitakvim.asistan.plist` servisini başlatarak tarayıcı kapalıyken bile hatırlatma saatlerinde macOS `say` sesi ve Bildirim Merkezi uyarısı verir.
+
+Servisi durdurmak ve uygulamayı kaldırmak için:
+
+```bash
+bash scripts/uninstall_macos_app.sh
+```
+
 ---
 
 ## Örnek Sesli / Yazılı Senaryolar

@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+      - "feat/**"
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  test-and-train:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12"]
+
+    steps:
+      - name: Depoyu indir (Checkout)
+        uses: actions/checkout@v4
+
+      - name: Python ${{ matrix.python-version }} kurulumu
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+
+      - name: Bağımlılıkları yükle
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Sözdizimi ve veri seti doğrulaması
+        run: |
+          python -m compileall -q app nlu scheduler storage stt tts tests main.py train.py
+
+      - name: NLU model eğitim ve doğrulama akışını çalıştır
+        run: |
+          python train.py --strict-min-accuracy 0.85
+          test -f artifacts/intent_model.json
+          test -f artifacts/metrics.json
+
+      - name: Birim testlerini çalıştır (pytest)
+        run: |
+          pytest -v

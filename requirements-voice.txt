@@ -1,0 +1,10 @@
+# İsteğe bağlı yerel/mikrofon ve ses çıkışı (STT/TTS) bağımlılıkları
+SpeechRecognition>=3.10.0
+pyttsx3>=2.90
+vosk>=0.3.45
+faster-whisper>=1.0.0
+sounddevice>=0.4.6
+numpy>=1.26.0
+
+# macOS kullanıcıları için mikrofon kaydında gerekirse önce: brew install portaudio
+# Ardından kurun: PyAudio>=0.2.14

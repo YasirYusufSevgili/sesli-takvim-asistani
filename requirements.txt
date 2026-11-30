@@ -1,0 +1,4 @@
+# Çekirdek uygulama Python standart kütüphanesi ile sıfır zorunlu bağımlılıkla çalışır.
+# Test ve ortam değişkeni yönetimi için önerilen paketler:
+pytest>=8.0.0
+python-dotenv>=1.0.0

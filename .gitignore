@@ -1,0 +1,44 @@
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Python cache & build artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Environment variables
+.env
+.env.local
+
+# Local SQLite database files
+data/*.db
+data/*.sqlite
+data/*.sqlite3
+*.db
+*.sqlite3
+*.db-wal
+*.db-shm
+
+# Trained model weights & caches (keep directory via .gitkeep)
+artifacts/*.json
+artifacts/*.pkl
+artifacts/*.joblib
+artifacts/*.bin
+artifacts/*.pt
+models/
+vosk-model*
+
+# Logs & OS files
+logs/
+*.log
+.DS_Store
+Thumbs.db
